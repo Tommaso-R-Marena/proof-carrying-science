@@ -65,14 +65,15 @@ def test_protocol_write_standalone(tmp_path: Path) -> None:
     assert protocol["format"] == PROTOCOL_FORMAT
 
 
-def test_reexport_module() -> None:
-    from pcs.experimental.prover import recursive_autoformalization_v1 as reexport
+def test_installed_library_does_not_import_research() -> None:
+    # The former pcs re-export could not be imported from an installed package, because research/ is not in it.
+    import pathlib
+    import re
 
-    assert reexport.PCS_AUTHORITY is False
-    assert reexport.AUTOMATIC_DEPLOYMENT is False
-    assert set(reexport.RULE_IDS) == set(RULE_IDS)
-    summary = reexport.automatic_search(max_generations=2)
-    assert summary["accepted_generations"] >= 2
+    package = pathlib.Path(__file__).resolve().parents[3] / "pcs"
+    users = [str(p) for p in package.rglob("*.py")
+             if re.search(r"^\s*(from|import)\s+research\.lean_recursive", p.read_text(encoding="utf-8"), re.M)]
+    assert users == []
 
 
 def test_ranker_cycle_graceful(tmp_path: Path) -> None:

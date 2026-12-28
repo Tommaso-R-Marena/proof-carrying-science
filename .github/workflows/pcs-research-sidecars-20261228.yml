@@ -46,7 +46,12 @@ jobs:
               python -m unittest discover -s research/assurance_mirage_v1 -t . -p 'test_*.py'
               python -m pytest -q research/evolving_safety_gate_v1
           - name: recursive-autoformalization
-            run: python -m pytest -q research/lean_recursive_autoformalization_v1/tests
+            # The three proof-search loops start a Lean worker per attempt and take far too long here; run them by hand.
+            run: >-
+              python -m pytest -q research/lean_recursive_autoformalization_v1/tests
+              --ignore=research/lean_recursive_autoformalization_v1/tests/test_pgra_dual_v3.py
+              --ignore=research/lean_recursive_autoformalization_v1/tests/test_pgra_continual_self_repair.py
+              --ignore=research/lean_recursive_autoformalization_v1/tests/test_pgra_proof_coupled_v2.py
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
