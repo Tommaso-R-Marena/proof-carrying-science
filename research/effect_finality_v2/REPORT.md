@@ -2,6 +2,8 @@
 
 **Date:** 2026-11-07. **Scope:** one offline, SQLite-backed, synthetic provider; cryptographic signatures are real and model-driven/tool-inference behavior is not tested. Mainline PCS runtime is untouched.
 
+> **Update, 28 December 2026.** Review found that a reviewer named inside the delegation chain, or a chain holder reusing the same key as the reviewer, could approve its own action. Both this package and `delegated_action_gate_v1` now refuse that, with five added attack tests, so v1 is no longer unmodified and the test counts below are those of 7 November.
+
 ## Primary local checks
 
 - 53 successor tests passed (51 stateful/protocol tests and 2 independent abstract-model tests).

@@ -43,7 +43,7 @@ theorem checkLinked_iff (expected : Binding) (claim : Option Binding)
     (ack : Binding) (nonce : Nat) (fresh : Readback) :
     CheckLinked expected claim ack nonce fresh = true ↔
     Valid expected claim ack nonce fresh := by
-  simp [CheckLinked, Valid, Bool.and_eq_true]
+  simp [CheckLinked, Valid, Bool.and_eq_true, and_assoc]
 
 theorem no_fresh_receipt_without_claim (expected ack : Binding)
     (nonce : Nat) (fresh : Readback) :

@@ -127,6 +127,30 @@ class GateTests(Fixture):
         c[1]["body"]["subject"]=public_hex(self.other)
         with self.assertRaises(Denied): self.gate.apply(self.request(c),c)
 
+    def test_agent_cannot_approve_its_own_risky_action(self):
+        self.reviewer = self.agent
+        self.gate = Gate(self.db+"-self", root_public=public_hex(self.root), reviewer_public=public_hex(self.agent),
+                         clock=lambda: self.now)
+        for cap, payload in (("append:private/notes", "secret"), ("delete:private/notes", "")):
+            chain, req, review = self.risky(cap, payload)
+            with self.assertRaisesRegex(Denied, "delegation chain"):
+                self.gate.apply(req, chain, review)
+        self.assertEqual(self.gate.snapshot()["version"], 0)
+
+    def test_delegating_manager_cannot_be_the_reviewer_in_any_key_spelling(self):
+        for spelling in (str.lower, str.upper):
+            self.reviewer = self.manager
+            self.gate = Gate(self.db+spelling.__name__, root_public=public_hex(self.root),
+                             reviewer_public=spelling(public_hex(self.manager)), clock=lambda: self.now)
+            chain, req, review = self.risky()
+            with self.assertRaisesRegex(Denied, "delegation chain"):
+                self.gate.apply(req, chain, review)
+
+    def test_root_and_reviewer_must_differ(self):
+        for spelling in (str.lower, str.upper):
+            with self.assertRaises(ValueError):
+                Gate(self.db+"-same", root_public=public_hex(self.root), reviewer_public=spelling(public_hex(self.root)))
+
     def test_approval_wrong_review_key(self):
         c,r,a=self.risky()
         a=sign(self.other,"review",a["body"])

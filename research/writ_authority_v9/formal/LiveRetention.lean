@@ -49,7 +49,7 @@ theorem checkFresh_iff (expected : RetainedBinding) (freshNonce : Nat)
     (response : Readback) :
     CheckFresh expected freshNonce response = true ↔
     Verified expected freshNonce response := by
-  simp [CheckFresh, Verified, Bool.and_eq_true]
+  simp [CheckFresh, Verified, Bool.and_eq_true, and_assoc]
 
 theorem cannot_replay_different_nonce (expected : RetainedBinding)
     (original fresh : Nat) (response : Readback)

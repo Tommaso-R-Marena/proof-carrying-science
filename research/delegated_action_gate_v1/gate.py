@@ -185,7 +185,17 @@ def _action_fields(action):
         raise Denied("invalid preimage")
 
 
+def reviewer_is_separate(chain, reviewer: str):
+    """Nobody in the delegation chain may approve its own risky action.
+
+    Hex keys are compared without regard to case: both spellings name one key.
+    """
+    if any(reviewer.lower() == item["body"][k].lower() for item in chain for k in ("issuer", "subject")):
+        raise Denied("reviewer is part of the delegation chain")
+
+
 def _review_ok(review, action, chain, trusted_reviewer, now):
+    reviewer_is_separate(chain, trusted_reviewer)
     b = verify(trusted_reviewer, "review", review)
     _fields(b, {"id", "action_sha256", "chain_sha256", "epoch", "expected_version", "preimage_sha256", "expires"})
     _name(b["id"])
@@ -210,6 +220,8 @@ class Gate:
         # Trusted keys must be configured out-of-band, never from a model response.
         if len(bytes.fromhex(root_public)) != 32 or len(bytes.fromhex(reviewer_public)) != 32:
             raise ValueError("bad trust roots")
+        if root_public.lower() == reviewer_public.lower():
+            raise ValueError("root and reviewer must be different keys")
         with self._db() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS meta (one INTEGER PRIMARY KEY CHECK(one=1), version INTEGER NOT NULL, epoch INTEGER NOT NULL, head TEXT NOT NULL);

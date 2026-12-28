@@ -28,7 +28,7 @@ For each accepted transition `i` at current epoch `e_i`, if trusted signing keys
 
 1. The action capability is in every authenticated ancestor delegation, with each child inheriting a subset and no longer duration.
 2. The action came from the final delegate's signing key, and its state version and resource preimage matched the state at commitment.
-3. For risky actions, an independently signed reviewer authorized those exact bytes and the approval was consumed at most once.
+3. For risky actions, a reviewer whose key appears nowhere in the delegation chain authorized those exact bytes, and the approval was consumed at most once. The gate compares keys, so it cannot tell whether one person holds two of them.
 4. A changed epoch invalidates previously issued delegations.
 
 This is a precise **implementation-oriented invariant**, supported by tests and a replay checker, **not a kernel-checked theorem or proof of the actual Python/SQLite implementation**.

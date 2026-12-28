@@ -16,7 +16,7 @@ from typing import Callable
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from research.delegated_action_gate_v1.gate import (
     Denied, canonical, loads, digest, sign, verify as _legacy_verify, validate_chain, public_hex,
-    _fields, _is_int, _name, MAX_HISTORY,
+    _fields, _is_int, _name, MAX_HISTORY, reviewer_is_separate,
 )
 
 LOWER_SIG = re.compile(r"[0-9a-f]{128}\Z", re.ASCII)
@@ -60,6 +60,7 @@ def _action(a):
 
 
 def _review(token, action, chain, reviewer_public, now):
+    reviewer_is_separate(chain, reviewer_public)
     b = verify(reviewer_public, "effect-v2-review", token)
     _fields(b, {"id", "action_sha256", "chain_sha256", "expires", "epoch"})
     _name(b["id"])
@@ -253,7 +254,7 @@ class EffectGate:
         self.sink = sink_public
         self.dispatch_private = dispatch_private
         self.clock = clock or (lambda: int(time.time()))
-        if len({root_public, reviewer_public, public_hex(dispatch_private), sink_public}) != 4:
+        if len({k.lower() for k in (root_public, reviewer_public, public_hex(dispatch_private), sink_public)}) != 4:
             raise Denied("trust roles must have distinct signing keys")
         with _db(self.path) as c:
             c.executescript("""

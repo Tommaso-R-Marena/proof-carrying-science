@@ -138,6 +138,8 @@ def audit(gate_path,sink_path,*,root_public,reviewer_public,gateway_public,sink_
                 must(d['observed_at']==r['observed_at'],'changed admission time')
                 must(grant_chain(d['chain'],root_public,epoch,recent_time)==a['agent'],'agent not delegated')
                 signed(a['agent'],'effect-v2-action',d['action'])
+                parties={k for g in d['chain'] for k in (g['body']['issuer'].lower(),g['body']['subject'].lower())}
+                must(reviewer_public.lower() not in parties,'reviewer inside delegation chain')
                 review=signed(reviewer_public,'effect-v2-review',d['review'])
                 fields(review,{'id','action_sha256','chain_sha256','expires','epoch'})
                 must(review['id']==d['review_id'] and review['id'] not in used

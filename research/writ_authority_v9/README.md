@@ -1,10 +1,14 @@
 # Writ compositional authority — independent PCS research core
 
-This directory contains a **kernel-checked, isolated, executable authority calculus**, not a replacement for PCS's authoritative scientific checker or the full Writ Python gateway.
+This directory contains an **isolated research model of delegated authority with Lean 4.28 proofs**. It does not replace PCS's authoritative scientific checker or the full Writ Python gateway.
+
+**Proof status (28 December 2026).** All 20 files in `formal/` compile with Lean 4.28.0, contain no `sorry`, and depend only on Lean's three standard axioms. `check_proofs.py` checks this, and CI runs it. Before that date, `LiveRetention.lean`, `LiveRetentionExample.lean`, `ReceiverClaim.lean` and `ClaimLinkedReadback.lean` did **not** compile, and the last versions of both workflow files were not valid YAML; no hosted run had succeeded since 9 November 2026. The proof steps were repaired; no theorem statement was changed.
+
+Sections below that describe Writ/11 to Writ/18 were written at the time of each version. Test counts for "companion" packages refer to code that is not in this repository and cannot be checked from here.
 
 ## Verified properties
 
-The [exact-source Lean 4.28 verification workflow](https://github.com/Tommaso-R-Marena/proof-carrying-science/actions/runs/42577858841) compiled all proof files and both positive/negative executable replay fixtures:
+An [earlier workflow run](https://github.com/Tommaso-R-Marena/proof-carrying-science/actions/runs/42577858841) compiled four files (`Authority`, `Witness`, `TraceExample`, `SyntheticGatewayReceipt`). The current check covers all 20. For the abstract model, they prove:
 
 - Arbitrary-length transitive delegation cannot expand action, security-label or payload-byte authority.
 - The executable `CheckedReplay` is *sound and complete* for its sequential unit-debit transition semantics.
@@ -21,13 +25,10 @@ The proof model assumes sequential atomic debits, trustworthy actor binding, exa
 From the PCS root:
 
 ```bash
-python -m unittest -v research.writ_authority_v9.test_core research.writ_authority_v9.test_trace research.writ_authority_v9.test_witness
+for t in research/writ_authority_v9/test_*.py; do m="${t%.py}"; python -m unittest "${m//\//.}"; done
 python -m research.writ_authority_v9.verify_bounds
 source scripts/activate_lean_428.sh
-lean -o /tmp/Authority.olean research/writ_authority_v9/formal/Authority.lean
-lean research/writ_authority_v9/formal/Witness.lean
-LEAN_PATH=/tmp lean research/writ_authority_v9/formal/TraceExample.lean
-LEAN_PATH=/tmp lean research/writ_authority_v9/formal/SyntheticGatewayReceipt.lean
+python -m research.writ_authority_v9.check_proofs
 ```
 
 The finite oracle enumerates 32,768 scope triples, 1,024 safe chains and 8,192 checked action implications. The Python trace tests include sibling agents consuming a common ancestor's quota and a sticky ancestor revocation.
@@ -245,7 +246,7 @@ test does not independently isolate receiver keys at the OS level. The
 proposal is a narrower **point-in-time readback assurance improvement**, not
 a proof of durable storage forever or general AI safety. The proof workflow
 must compile the exact Writ/16 Lean file before it can be described as
-machine-checked; do not infer that from earlier successful Writ/15 runs.
+machine-checked; `check_proofs.py` now does this.
 
 ## Writ/17: write-once effect claims and conservative crash recovery
 
@@ -294,8 +295,7 @@ Reviewable PCS PR code:
   first-claim reference with crash/orphan/concurrent-claim tests.
 - `verify_claim_v17.py`: the stand-alone finite oracle.
 - Updated dedicated Writ research workflow to run the new Python and Lean
-  checks. **Do not report the new Lean candidate as kernel-checked until
-  an exact-commit hosted run passes.**
+  checks. The Lean file now compiles (see "Proof status" at the top).
 
 **Limits and prior art:** The durable claim must not itself be rolled back or
 silently deleted. A receiver attacker able to remove *claim + output + ACK*
@@ -355,11 +355,11 @@ candidate Lean model (does not depend on Writ/16's previously unconfirmed Lean
 compilation), plus `claim_readback_reference_v18.py` and
 `test_claim_readback_reference_v18.py`: an independent Ed25519 verifier
 and optional pinned-FD original-claim checker with adversarial tests.
-The updated research workflow attempts to kernel-check the exact Lean source.
+The research workflow compiles the exact Lean source.
 
-**Verification status:** The 377 local Python tests and separate-process
-demonstrations have passed. Do **not** call the new Writ/18 Lean theorems
-kernel checked until an exact-source Lean 4.28 run finishes successfully.
+**Verification status:** The Writ/18 Lean model now compiles with Lean 4.28.0
+(see "Proof status" at the top). The 377 Python tests were reported for the
+separate Writ/18 package, which is not in this repository.
 The standalone mathematical checker treats `signatureVerified` and
 `claimLinked` as trusted inputs, so even a successful Lean proof would
 not establish that Python/SQLite/OS operations refine it.

@@ -66,6 +66,33 @@ class Harness(unittest.TestCase):
         self.gate.revoke(cmd)
         return cmd
 
+    def _self_review_harness(self):
+        """The acting agent also holds the reviewer key."""
+        self.keys['reviewer']=self.keys['agent'];self.pub['reviewer']=self.pub['agent']
+        self.gate=EffectGate(Path(self.tmp.name)/'self.sqlite',root_public=self.pub['root'],
+            reviewer_public=self.pub['agent'],sink_public=self.pub['sink'],
+            dispatch_private=self.keys['gateway'],clock=lambda:self.now)
+
+    def test_agent_cannot_review_its_own_action(self):
+        self._self_review_harness()
+        with self.assertRaisesRegex(Denied,'delegation chain'):
+            self.gate.reserve(*self._proposal())
+        self.assertEqual(0,self.gate.status()['version'])
+
+    def test_independent_audit_rejects_a_self_reviewed_ledger(self):
+        # Write the ledger with the gate's own check switched off, as a faulty or
+        # older gate would, then give it to the separately written auditor.
+        from unittest import mock
+        from research.effect_finality_v2 import protocol
+        from research.effect_finality_v2.independent_audit import audit, AuditFailure
+        self._self_review_harness()
+        with mock.patch.object(protocol,'reviewer_is_separate',lambda chain,reviewer:None):
+            rid,permit=self.prepare()
+            self.gate.finish(rid,self.sink.deliver(permit))
+        with self.assertRaisesRegex(AuditFailure,'delegation chain'):
+            audit(self.gate.path,self.sink.path,root_public=self.pub['root'],reviewer_public=self.pub['agent'],
+                  gateway_public=self.pub['gateway'],sink_public=self.pub['sink'])
+
     def test_authorized_commit(self):
         rid,permit=self.prepare()
         receipt=self.sink.deliver(permit)

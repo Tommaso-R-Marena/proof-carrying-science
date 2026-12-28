@@ -65,8 +65,8 @@ def ClaimOf : State → Option Binding
 theorem next_preserves_claim (b : Binding) (start finish : State)
     (event : Event) (pinned : ClaimOf start = some b)
     (h : Next start event = some finish) : ClaimOf finish = some b := by
-  cases start <;> cases event <;> cases finish <;>
-    simp_all [Next, ClaimOf] <;> split_ifs at h <;> simp_all [ClaimOf]
+  cases start <;> cases event <;> simp only [Next, ClaimOf] at * <;>
+    (try split at h) <;> simp_all <;> (subst h; simp_all)
 
 theorem replay_preserves_claim (b : Binding) (events : List Event)
     (start finish : State) (pinned : ClaimOf start = some b)
@@ -98,7 +98,7 @@ theorem no_second_different_ack (original other : Binding)
     (different : other ≠ original) :
     Next (.acknowledged original) (.acknowledge other) = none ∧
     Next (.acknowledged original) (.replay other) = none := by
-  simp [Next, different, Ne.symm different]
+  simp [Next, Ne.symm different]
 
 theorem uncertain_is_terminal (original : Binding) (event : Event) :
     Next (.uncertain original) event = none := by
@@ -106,8 +106,8 @@ theorem uncertain_is_terminal (original : Binding) (event : Event) :
 
 theorem no_automatic_retry_after_crash (original new : Binding) :
     Next (.uncertain original) (.reserve new) = none ∧
-    Next (.uncertain original) (.acknowledge new) = none := by
-  rfl
+    Next (.uncertain original) (.acknowledge new) = none :=
+  ⟨rfl, rfl⟩
 
 example (b : Binding) :
     Replay .free [.reserve b, .write b, .acknowledge b] =
