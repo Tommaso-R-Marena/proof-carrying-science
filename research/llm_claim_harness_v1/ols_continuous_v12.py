@@ -376,7 +376,7 @@ def run_continuous(data: Source, manifest: bytes, note: Source, *, checker: Math
         'expected_data_sha256':expected_data_sha256,
         'expected_manifest_sha256':expected_manifest_sha256,
         'expected_note_sha256':expected_note_sha256,
-        'scope':'All real-valued response deviations within independent absolute box bounds; quantified affine linear functional theorem, exact rational source weight anchors; OLS affine refinement and semantic/scientific adequacy not yet proved.',
+        'scope':'All real-valued response deviations within independent absolute box bounds; quantified affine linear functional theorem, exact rational source weight anchors; when kernel_checked is true, the closed-form least-squares slope and intercept formulas are proved equal to those functionals. Not proved: that the closed-form formulas minimise squared error, or semantic/scientific adequacy.',
         'continuous_affine_certificate':'KERNEL_CHECKED' if verified else 'UNVERIFIED',
         'ols_regression_semantics':'SOURCE_GROUNDED_REAL_SLOPE_AND_INTERCEPT_PROVED' if verified else 'NOT_FORMALLY_REFINED',
         'ols_slope_identity_kernel_checked':verified,

@@ -119,7 +119,7 @@ class ProvidersTests(unittest.TestCase):
     def test_gemini_adapter_and_key_header(self):
         fake = FakeTransport({'candidates':[{'finishReason':'STOP','content':{'parts':[{'text':json.dumps(PROPOSALS)}]}}]})
         with patch.dict(os.environ, {'GEMINI_API_KEY':'LOCAL_TEST_SECRET'}):
-            p=Provider('gemini','gemini-2.5-flash',transport=fake)
+            p=Provider('gemini','gemini-2.5-flash',transport=fake,allow_metered=True)
             self.assertEqual(p.propose(DOC), PROPOSALS)
         url, headers, payload, timeout = fake.calls[0]
         self.assertTrue(url.startswith('https://generativelanguage.googleapis.com/'))
@@ -137,13 +137,26 @@ class ProvidersTests(unittest.TestCase):
     def test_missing_key_fails_closed(self):
         with patch.dict(os.environ, {'GEMINI_API_KEY':''}):
             with self.assertRaisesRegex(ProviderError, 'missing'):
-                Provider('gemini','valid-model').propose(DOC)
+                Provider('gemini','valid-model',allow_metered=True).propose(DOC)
 
     def test_disallow_model_url_path_injection(self):
         with self.assertRaises(ValueError):
-            Provider('gemini','model?key=LEAK')
+            Provider('gemini','model?key=LEAK',allow_metered=True)
         with self.assertRaises(ValueError):
-            Provider('openrouter','https://host/')
+            Provider('openrouter','https://host/',allow_metered=True)
+
+    def test_models_that_may_cost_money_are_refused_by_default(self):
+        fake=FakeTransport({})
+        for kind,model in [('openrouter','openai/gpt-5'),('openrouter','openrouter/auto'),
+                           ('openrouter','vendor/model:freeish'),('openrouter','vendor/free'),
+                           ('gemini','gemini-2.5-flash')]:
+            with self.assertRaisesRegex(ValueError,'may cost money'):
+                Provider(kind,model,transport=fake)
+            with self.assertRaisesRegex(ValueError,'may cost money'):
+                Provider(kind,model,transport=fake,allow_metered='yes')
+        self.assertEqual(fake.calls,[])
+        for model in ('openrouter/free','vendor/model:free'):
+            Provider('openrouter',model,transport=fake)
 
     def test_truncated_output_rejected(self):
         fake=FakeTransport({'choices':[{'finish_reason':'length','message':{'content':'{}'}}]})
@@ -199,9 +212,9 @@ class RunTests(unittest.TestCase):
     def test_cache_key_covers_model_and_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             cache=LocalCache(Path(tmp))
-            a=cache.key(Provider('gemini','model-a'),DOC)
-            b=cache.key(Provider('gemini','model-b'),DOC)
-            c=cache.key(Provider('gemini','model-a'),Source.from_bytes(b'1 < 2'))
+            a=cache.key(Provider('gemini','model-a',allow_metered=True),DOC)
+            b=cache.key(Provider('gemini','model-b',allow_metered=True),DOC)
+            c=cache.key(Provider('gemini','model-a',allow_metered=True),Source.from_bytes(b'1 < 2'))
             self.assertEqual(len({a,b,c}),3)
 
     def test_cli_offline_end_to_end(self):
@@ -220,6 +233,15 @@ class RunTests(unittest.TestCase):
             proc=subprocess.run(command,capture_output=True,text=True)
             self.assertNotEqual(proc.returncode,0)
             self.assertIn('allow-external',proc.stderr)
+
+    def test_cli_refuses_possibly_paid_models_before_any_request(self):
+        import subprocess, sys
+        with tempfile.TemporaryDirectory() as tmp:
+            for primary,model in (('gemini','gemini-2.5-flash'),('openrouter','openai/gpt-5')):
+                command=[sys.executable,'-m','research.llm_claim_harness_v1','--source',str(HERE/'fixtures/source.txt'),'--primary',primary,'--primary-model',model,'--allow-external','--out',str(Path(tmp)/'receipt.json')]
+                proc=subprocess.run(command,capture_output=True,text=True)
+                self.assertNotEqual(proc.returncode,0)
+                self.assertIn('may cost money',proc.stderr)
 
 
 if __name__ == '__main__':

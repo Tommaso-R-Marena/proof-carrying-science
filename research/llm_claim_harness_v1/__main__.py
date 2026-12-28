@@ -31,6 +31,7 @@ def parse_args(argv=None):
     parser.add_argument("--reviewer", choices=["gemini", "openrouter"])
     parser.add_argument("--reviewer-model")
     parser.add_argument("--allow-external", action="store_true", help="Explicit permission to transmit source to API providers")
+    parser.add_argument("--allow-metered", action="store_true", help="Permit models that may be charged: every Gemini model and any OpenRouter model not marked :free")
     parser.add_argument("--cache-dir", type=Path, help="Opt-in local plaintext proposal caching")
     parser.add_argument("--lean", default="lean", help="Path to installed Lean 4 executable")
     parser.add_argument("--require-lean", action="store_true", help="Fail CLI if no checks passed through Lean")
@@ -107,7 +108,7 @@ def _run_model_mode(args, source):
             primary = discover_evidence(source) if args.mode == "evidence" else discover_standalone(source, args.mode)
             primary_meta = {"provider": "deterministic", "model": None, "network_calls": 0}
         else:
-            provider = Provider(args.primary, args.primary_model, mode=args.mode)
+            provider = Provider(args.primary, args.primary_model, mode=args.mode, allow_metered=args.allow_metered)
             primary, hit = get_proposals(provider, source, cache)
             primary_meta = {"provider": provider.kind, "model": provider.model, "cache_hit": hit}
         reviewer = None
@@ -115,7 +116,7 @@ def _run_model_mode(args, source):
             reviewer = json.loads(args.offline_reviewer.read_text(encoding="utf-8"))
             reviewer_meta = {"provider": "offline", "model": "local-fixture"}
         elif args.reviewer:
-            provider = Provider(args.reviewer, args.reviewer_model, mode=args.mode)
+            provider = Provider(args.reviewer, args.reviewer_model, mode=args.mode, allow_metered=args.allow_metered)
             reviewer, hit = get_proposals(provider, source, cache)
             reviewer_meta = {"provider": provider.kind, "model": provider.model, "cache_hit": hit}
         receiver = {"literal": run, "arithmetic": run_arithmetic, "typed": run_typed, "evidence": run_evidence}[args.mode]

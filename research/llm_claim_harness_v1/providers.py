@@ -49,7 +49,8 @@ class UrlLibTransport:
 
 
 class Provider:
-    def __init__(self, kind: str, model: str, *, transport: Transport | None = None, mode: str = "literal"):
+    def __init__(self, kind: str, model: str, *, transport: Transport | None = None, mode: str = "literal",
+                 allow_metered: bool = False):
         if kind not in {"gemini", "openrouter"}:
             raise ValueError("unsupported provider")
         pattern = (r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}" if kind == "gemini"
@@ -58,6 +59,12 @@ class Provider:
             raise ValueError("model identifier rejected")
         if mode not in {"literal", "arithmetic", "typed", "evidence"}:
             raise ValueError("unsupported proposal mode")
+        # Cost guard. Only OpenRouter marks a model as free in its identifier. A Gemini key
+        # with billing enabled is charged for the same model names, and nothing in the request
+        # can prevent that, so every Gemini call counts as possibly metered.
+        free = kind == "openrouter" and (model == "openrouter/free" or model.endswith(":free"))
+        if not free and allow_metered is not True:
+            raise ValueError("this model may cost money; use an OpenRouter ':free' model or opt in to metered use")
         self.kind, self.model, self.mode = kind, model, mode
         self.transport = transport or UrlLibTransport()
 

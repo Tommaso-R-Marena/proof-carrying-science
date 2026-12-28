@@ -258,7 +258,7 @@ class ReceiptAndProviderTests(unittest.TestCase):
         self.assertEqual(d["semantic_fidelity"], "UNREVIEWED")
 
     def test_provider_mode_prompt_and_schema(self):
-        p = Provider("gemini", "gemini-test", mode="evidence")
+        p = Provider("gemini", "gemini-test", mode="evidence", allow_metered=True)
         self.assertIn("COMPLETE source lines", p.prompt(self.s))
         self.assertEqual(p.schema["required"], ["claims"])
         self.assertIn(self.s.digest, p.prompt(self.s))

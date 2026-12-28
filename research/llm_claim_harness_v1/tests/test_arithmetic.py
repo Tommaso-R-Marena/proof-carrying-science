@@ -200,8 +200,8 @@ class ReceiverTests(unittest.TestCase):
     def test_legacy_and_arithmetic_cache_disjoint(self):
         with tempfile.TemporaryDirectory() as tmp:
             cache = LocalCache(Path(tmp))
-            x = cache.key(Provider("gemini", "gemini-example", mode="literal"), SOURCE)
-            y = cache.key(Provider("gemini", "gemini-example", mode="arithmetic"), SOURCE)
+            x = cache.key(Provider("gemini", "gemini-example", mode="literal", allow_metered=True), SOURCE)
+            y = cache.key(Provider("gemini", "gemini-example", mode="arithmetic", allow_metered=True), SOURCE)
             self.assertNotEqual(x, y)
 
     def test_gemini_mode_schema(self):
@@ -212,7 +212,7 @@ class ReceiverTests(unittest.TestCase):
                 return {"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": '{"claims": []}'}]}}]}
         fake = Fake()
         with patch.dict(os.environ, {"GEMINI_API_KEY": "secret"}):
-            out = Provider("gemini", "gemini-example", transport=fake, mode="arithmetic").propose(SOURCE)
+            out = Provider("gemini", "gemini-example", transport=fake, mode="arithmetic", allow_metered=True).propose(SOURCE)
         self.assertEqual(out, {"claims": []})
         self.assertEqual(fake.payload["generationConfig"]["responseSchema"], ARITH_SCHEMA)
         self.assertIn("arithmetic", fake.payload["contents"][0]["parts"][0]["text"])

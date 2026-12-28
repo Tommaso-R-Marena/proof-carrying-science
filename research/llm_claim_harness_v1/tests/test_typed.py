@@ -235,7 +235,7 @@ class ArithmeticSemanticsTests(unittest.TestCase):
         self.assertTrue(all(c["status"]=="KERNEL_UNAVAILABLE" for c in receipt["claims"]))
 
     def test_provider_typed_prompt(self):
-        p=Provider("gemini","gemini-test",mode="typed")
+        p=Provider("gemini","gemini-test",mode="typed", allow_metered=True)
         self.assertIn("PCS-TYPED/1",p.prompt(fixture()))
         self.assertEqual(set(p.schema["properties"]),{"claims"})
 
