@@ -131,7 +131,7 @@ class IncrementalVerifier:
             cache=self.cache.copy(),
             well_formed=True,
             acyclic=True,
-            certs=dict(fresh.certs),
+            certs=dict(fresh.certs),            registry_state=self.registry.state(),
         )
         self.graph = g
         report.outputs = dict(fresh.outputs)
@@ -186,6 +186,13 @@ class IncrementalVerifier:
             new_graph.topological_rank()
         except (WellFormedError, CycleError) as exc:
             report.error = str(exc)
+            report.rejected = list(new_graph.ids())
+            return report
+
+        # Trusted reuse skips the local check, so it is only sound under the registry
+        # that performed it. The default mode rechecks and catches a change by itself.
+        if not recheck_on_reuse and self.registry.state() != prior_vs.registry_state:
+            report.error = "operation registry changed since the last accepted state; run initial_verify"
             report.rejected = list(new_graph.ids())
             return report
 
@@ -353,7 +360,7 @@ class IncrementalVerifier:
             cache=self.cache.copy(),
             well_formed=True,
             acyclic=True,
-            certs=dict(certs),
+            certs=dict(certs),            registry_state=self.registry.state(),
         )
         return report
 

@@ -133,6 +133,8 @@ class ValidState:
     acyclic: bool = True
     # optional certificate map used to reconstruct checks
     certs: Dict[int, Certificate] = field(default_factory=dict)
+    # OpRegistry.state() under which the certificates were checked
+    registry_state: object = None
 
     def assert_sound_flags(self) -> None:
         if not self.well_formed or not self.acyclic:

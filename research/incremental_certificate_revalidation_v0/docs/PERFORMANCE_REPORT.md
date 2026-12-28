@@ -63,7 +63,7 @@ Cost axes distinguished:
 3. Optional defense-in-depth recheck on reuse.
 4. Python interpreter overhead vs trivial arithmetic (cheap-ops regime).
 
-## Real Lean kernel baseline (not incremental reuse yet)
+## Lean `native_decide` baseline (not incremental reuse yet)
 
 Source: `benchmarks/lean_kernel_suite.py` → `results/lean_kernel_benchmark_report.json`.
 File: `formal/bench/BenchObligations.lean` (`native_decide` Nat obligations).
@@ -75,7 +75,9 @@ File: `formal/bench/BenchObligations.lean` (`native_decide` Nat obligations).
 | `lean --help` startup | ~34 |
 | Approx check − startup | ~177 |
 
-This establishes a **real** Lean 4.28.0 kernel workload. It is **not** yet an
+These obligations use `native_decide`: Lean compiles and runs the computation, and the
+proof trusts the compiler. The times are therefore **not** kernel-reduction times. This is
+also **not** an
 incremental certificate-revalidation speedup experiment. Synthetic DelayedRegistry
 results remain separate historical evidence.
 

@@ -30,10 +30,14 @@
 
 ## Implemented but unproved
 
-- `runIncremental` ok ⇒ constructed `LogicalAccept` (bridge)
+- **`runIncremental` itself is not proved sound.** Despite its name, `incremental_run_sound`
+  never mentions `runIncremental`; it restates `logical_implies_fresh`. `runIncremental` checks
+  only the length of `topo`, and a missing dependency defaults to 0, so `accepted = true` does
+  not imply fresh validity. The missing step is `accepted ⇒ LogicalAccept`, which first needs a
+  check that `topo` is a dependency-ordered permutation of the graph's nodes.
 - Python affected-closure ≡ Lean `Affected` (differentially tested)
 - Full Python⇒Lean refinement
-- Real Lean-kernel performance advantage (synthetic only so far)
+- Any performance advantage on real Lean checking (the Lean baseline uses `native_decide`)
 
 ## Tests
 

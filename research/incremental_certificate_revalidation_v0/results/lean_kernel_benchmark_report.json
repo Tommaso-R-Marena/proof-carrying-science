@@ -7,5 +7,5 @@
   "warm_recheck_ms": 167.05994399990232,
   "lean_help_startup_ms": 33.681686999898375,
   "approx_check_minus_startup_ms": 176.97587700013173,
-  "notes": "Standalone BenchObligations.lean with native_decide Nat obligations. This is a Lean-kernel workload baseline, not yet an incremental certificate-revalidation experiment. Synthetic DelayedRegistry results remain separate historical evidence."
+  "notes": "Standalone BenchObligations.lean with native_decide Nat obligations. native_decide runs compiled code and trusts the compiler, so this is not a kernel-reduction baseline, and it is not yet an incremental certificate-revalidation experiment. Synthetic DelayedRegistry results remain separate historical evidence."
 }

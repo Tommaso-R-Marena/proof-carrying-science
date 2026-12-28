@@ -12,8 +12,12 @@ A Lean 4 model (`PCSIncremental`) plus an independent Python verifier that:
 3. Applies a complete change set; invalidates Affected on the **updated** graph.
 4. Reuses only **eligible ∧ prior-accepted** certificates; rechecks Affected nodes.
 5. Proves `IncrementalAccept` premises ⇒ `FreshValid` (does not assume fresh validity).
+   The Lean function `runIncremental` and the Python verifier are **not** proved to meet
+   those premises; see `HANDOFF.md`.
 6. Differs against an independent fresh oracle (differential testing ≠ refinement).
-7. Assumption-removal counterexamples + adversarial suite; expensive-check speedups.
+7. Assumption-removal counterexamples + adversarial suite. The reported 64–123× speedups are
+   synthetic: they use delayed checks and `recheck_on_reuse=False`, which skips the local
+   check on reused nodes. The default setting rechecks them.
 
 ## What this is not
 
@@ -52,5 +56,6 @@ Pinned Lean: **4.28.0** (repository `lean-toolchain`).
 
 ## Status
 
-Research draft. No merge to `main`, no production authority, no public disclosure
-without separate clearance.
+Research only, no production authority. Merged into `main` on 28 December 2026 at the
+owner's request, as part of reconciling all open pull requests. Not reviewed by an
+independent human.

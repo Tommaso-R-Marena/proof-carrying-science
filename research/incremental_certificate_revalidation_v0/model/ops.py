@@ -134,6 +134,11 @@ class OpRegistry:
         self.allowed_policies = set(allowed_policies or {DEFAULT_POLICY})
         self.rat_table = dict(rat_table or {})
 
+    def state(self) -> Tuple:
+        """Everything in this registry that can change what a local check accepts."""
+        return (type(self).__qualname__, tuple(sorted(self.versions.items())),
+                tuple(sorted(self.allowed_policies)), tuple(sorted(self.rat_table.items())))
+
     def register(self, op_id: int, version: int) -> None:
         self.versions[op_id] = version
 

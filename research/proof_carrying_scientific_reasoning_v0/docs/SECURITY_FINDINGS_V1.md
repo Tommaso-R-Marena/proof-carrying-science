@@ -112,3 +112,16 @@ for p in sorted(pathlib.Path('results/security_findings_v1').glob('finding_*.jso
 ```
 
 At head `518aa068`, A / B_forged / C / F accept. After Phase 1 hardening, A / B_forged / C must reject; F remains accepted only as “declared math label with disclosure,” never as established kernel verification of empirical content.
+
+## Added on 28 December 2026 (review before merging)
+
+All three were reproduced against the checker, fixed, and covered by tests in
+`tests/test_security_findings_v1.py`.
+
+- **Authority stated twice.** A step with the correct `declared_authority` and a second field
+  `authority: "mathVerified"` was accepted, and an invalid `declared_authority` was ignored when a
+  valid `authority` was present. Now an object may state its authority once, with a valid value.
+- **`math_established` as a non-boolean.** `1` and `"true"` were accepted silently. Now only a
+  JSON boolean is allowed, and `true` is still refused without attestation.
+- **Exponential work.** Repeating `andI` on its own result doubled the formula each time while
+  staying under the depth limit. Formulas are now limited to 65,536 nodes.

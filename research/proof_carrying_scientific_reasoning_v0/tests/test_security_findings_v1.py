@@ -137,3 +137,61 @@ def test_forward_ref_rejected():
         assert False
     except v1.CheckError:
         pass
+
+
+def _simple_cert() -> dict:
+    return {
+        "schema_version": 1,
+        "premises": [{"id": 0, "formula": ["atom", 1], "declared_authority": "assumption"}],
+        "steps": [{"id": 0, "rule": "hyp", "premise_id": 0}],
+        "conclusion_step": 0,
+    }
+
+
+def _rejected(cert: dict) -> bool:
+    try:
+        v1.check(cert)
+    except v1.CheckError:
+        return True
+    return False
+
+
+def test_authority_stated_twice_or_malformed_is_rejected():
+    assert not _rejected(_simple_cert())
+    alias = _simple_cert()
+    alias["premises"][0]["authority"] = alias["premises"][0].pop("declared_authority")
+    assert not _rejected(alias)
+    for where in ("premises", "steps"):
+        both = _simple_cert()
+        both[where][0].update(declared_authority="assumption", authority="mathVerified")
+        assert _rejected(both)
+        for bad in ("notAnAuthority", None, 1, ["assumption"], {}):
+            cert = _simple_cert()
+            cert[where][0].pop("declared_authority", None)
+            cert[where][0]["authority"] = bad
+            assert _rejected(cert), (where, bad)
+    hidden = _simple_cert()
+    hidden["premises"][0].update(declared_authority="notAnAuthority", authority="mathVerified")
+    assert _rejected(hidden)
+
+
+def test_math_established_must_be_a_real_boolean():
+    for bad in (1, "true", "false", None, [], 0):
+        cert = _simple_cert()
+        cert["steps"][0]["math_established"] = bad
+        assert _rejected(cert), bad
+    cert = _simple_cert()
+    cert["steps"][0]["math_established"] = False
+    assert not _rejected(cert)
+
+
+def test_self_conjunction_cannot_double_the_work_without_limit():
+    import time
+
+    cert = _simple_cert()
+    for i in range(1, 60):
+        cert["steps"].append({"id": i, "rule": "andI", "left": i - 1, "right": i - 1})
+    cert["conclusion_step"] = 59
+    start = time.monotonic()
+    assert _rejected(cert)
+    assert time.monotonic() - start < 5

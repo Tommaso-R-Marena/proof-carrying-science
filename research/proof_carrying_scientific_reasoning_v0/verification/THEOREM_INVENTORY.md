@@ -14,7 +14,7 @@ Lean **4.28.0**. No `sorry` / `admit` / custom axioms.
 | **`checkCertificate_mathEstablished_false`** | CheckCertificate | accepted ⇒ mathEstablished=false | propext |
 | **`checkCertificate_requires_unique_ids`** | CheckCertificate | accepted ⇒ unique premise ids | propext |
 | `meet_comm` | Authority | commutative meet | none |
-| **`checkCertificatePy_eq_lean`** | PythonCheckerModel | Python algorithm model = Lean checker | none (rfl) |
+| **`checkCertificatePy_eq_lean`** | PythonCheckerModel | Lean model of the Python algorithm = Lean checker, by definition | none (rfl) |
 | **`compile_ok` / `interpret_checkCertificate`** | Completeness | ProofTerm.compile accepted by checker | propext, Quot.sound |
 | **`derives_iff_interpret`** | Completeness | Derives ↔ ∃ interpret (unique ids) | propext, Quot.sound |
 | **`derives_completeness`** | Completeness | Derives ⇒ ∃ accepted structured cert | propext, Quot.sound |
@@ -43,4 +43,4 @@ See `PYTHON_LEAN_EQUIVALENCE.md` and `EQUIVALENCE_BREAKS.md`.
 - Classical `Entails` ≠ `Entails4`
 - Abstract `Certificate.valid` ≠ executable `checkCertificate`
 - Declared authority ≠ `mathEstablished`
-- Python **algorithm** Lean-checked ≠ CPython runtime proved
+- The Lean model of the Python algorithm is checked; that the Python code matches the model is tested, not proved

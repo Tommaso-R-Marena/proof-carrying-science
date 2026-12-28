@@ -1,7 +1,8 @@
-"""Hardened independent certificate checker (schema v1).
+"""Hardened separate certificate checker (schema v1).
 
-Does not import scientific_reasoning.evaluator.
-Uses shared `meet_tables` (RANK/TIE) so meet cannot drift from the library.
+Does not import scientific_reasoning.evaluator. It is not fully independent of the
+library: it uses the same `meet_tables` (RANK/TIE), so a mistake in those tables
+would affect both.
 Reconstructs every judgment from rules + citations; does not trust claimed outputs.
 """
 from __future__ import annotations
@@ -21,6 +22,7 @@ SCHEMA_VERSION = 1
 MAX_PREMISES = 256
 MAX_STEPS = 1024
 MAX_DEPTH = 64
+MAX_FORMULA_NODES = 65_536  # andI can double a formula, so depth alone does not bound the work
 MAX_PROPID = 2_147_483_647
 MAX_JSON_BYTES = 1_000_000
 
@@ -103,6 +105,32 @@ def _formula_depth(φ: Any, d: int = 0) -> int:
     raise CheckError(f"unknown formula tag {tag}")
 
 
+def _formula_nodes(φ: Any) -> int:
+    """Size of a formula that `_formula_depth` has accepted; stops at the limit."""
+    count, stack = 0, [φ]
+    while stack:
+        count += 1
+        if count > MAX_FORMULA_NODES:
+            raise CheckError("formula too large")
+        f = stack.pop()
+        if f[0] != "atom":
+            stack.extend(f[1:])
+    return count
+
+
+def _authority(obj: dict, what: str) -> Any:
+    """The authority an object states, or None. `authority` is an older name for
+    `declared_authority`; an object may use one of them, never both."""
+    if "declared_authority" in obj and "authority" in obj:
+        raise CheckError(f"{what} states its authority twice")
+    if "declared_authority" not in obj and "authority" not in obj:
+        return None
+    value = obj["declared_authority"] if "declared_authority" in obj else obj["authority"]
+    if not isinstance(value, str) or value not in RANK:
+        raise CheckError(f"bad authority in {what}")
+    return value
+
+
 def _eq_formula(a: Any, b: Any) -> bool:
     return a == b
 
@@ -163,10 +191,8 @@ def check(cert: dict) -> Judgment:
             raise CheckError(f"duplicate premise id {i}")
         φ = p.get("formula")
         _formula_depth(φ)
-        auth = p.get("declared_authority")
-        if auth not in RANK:
-            auth = p.get("authority")
-        if auth not in RANK:
+        auth = _authority(p, "premise")
+        if auth is None:
             raise CheckError("bad declared_authority")
         pm[i] = {"id": i, "formula": φ, "declared_authority": auth}
 
@@ -175,7 +201,7 @@ def check(cert: dict) -> Judgment:
         if not isinstance(s, dict):
             raise CheckError("step must be object")
         rule = s.get("rule")
-        if rule not in ALLOWED_STEP_BY_RULE:
+        if not isinstance(rule, str) or rule not in ALLOWED_STEP_BY_RULE:
             raise CheckError(f"unknown rule {rule}")
         _reject_unknown(s, ALLOWED_STEP_BY_RULE[rule], f"step/{rule}")
         sid = _require_int(s.get("id"), "step id")
@@ -203,6 +229,8 @@ def check(cert: dict) -> Judgment:
             if left not in judgments or right not in judgments:
                 raise CheckError("missing citation")
             jl, jr = judgments[left], judgments[right]
+            if _formula_nodes(jl.formula) + _formula_nodes(jr.formula) >= MAX_FORMULA_NODES:
+                raise CheckError("formula too large")
             j = Judgment(
                 formula=["and", jl.formula, jr.formula],
                 support=list(jl.support) + list(jr.support),
@@ -242,9 +270,11 @@ def check(cert: dict) -> Judgment:
                 _require_int(x, "claimed support id")
             if list(s["support"]) != j.support:
                 raise CheckError("claimed support mismatch")
-        claimed_auth = s.get("declared_authority", s.get("authority"))
+        claimed_auth = _authority(s, "step")
         if claimed_auth is not None and claimed_auth != j.declared_authority:
             raise CheckError("claimed authority mismatch")
+        if "math_established" in s and not isinstance(s["math_established"], bool):
+            raise CheckError("math_established must be a JSON boolean")
         if s.get("math_established") is True:
             raise CheckError("cannot claim math_established without attestation")
 

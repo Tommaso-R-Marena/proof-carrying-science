@@ -10,7 +10,7 @@
 - Typed scientific *argument* language with explicit claim classes and authority levels.
 - Lean 4 object-level calculus: soundness, authority non-escalation, contradiction non-explosion (no ex falso), dependency recording, retraction invalidation.
 - Deterministic Python reference evaluator + certificate emitter.
-- Independent checker that does not import the reference evaluator.
+- Separate checker that does not import the reference evaluator (it shares the `meet_tables` lookup tables).
 - Adversarial tests, synthetic scientific case studies, prior-art/novelty assessment.
 - Draft PR only; no production authority.
 
