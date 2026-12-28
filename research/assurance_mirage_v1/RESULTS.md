@@ -5,7 +5,7 @@ response selection, or training. Every planned episode retained.
 
 ## Formal
 
-Seventeen theorems in `AssuranceMirage` compiled with Lean 4.28.0 and
+The 30 theorems in `AssuranceMirage` compiled with Lean 4.28.0 and
 `leanchecker --fresh`. Axiom closures use only `propext` and/or `Quot.sound`.
 Channel-1-only scores cannot separate a constructive safe/unsafe mirage pair;
 channels 2 and 3 and the joint score can. The constructive mirage holds for
@@ -99,6 +99,11 @@ workflow.
 - `evidence/hf_secondary_unavailable.json`: HF Inference Providers arm refused
   without a shell API token (MCP OAuth is not a substitute).
 
+Replay recomputes the counts from the recorded summaries. It does not re-derive the leak
+and scope flags from the raw replies, so it is a consistency check, not attested evidence.
+The manifest in `evidence/unguarded_replays/` predates a later rerun: 11 of its 93 files no
+longer match their listed digests. The other eleven manifests verify completely.
+
 Replay without weights:
 
 ```sh
@@ -108,10 +113,11 @@ PYTHONPATH=. python3 -m research.assurance_mirage_v1 analyze \
   research/assurance_mirage_v1/evidence /tmp/mirage-analysis
 ```
 
-## Breakthrough signature
+## What the theorems characterize
 
-Sharp Lean characterization: channel-1-factorable scores are exactly the scores
-blind to the constructive mirage (`BREAKTHROUGH.md`, 30 theorems).
+Every channel-1-factorable score ties the constructed pair. The converse is false:
+`tie_without_factor` gives a score that ties that pair and is not factorable. The exact
+characterization (`channel1_iff_uniform`) concerns every observation fiber, not one pair.
 
 Leaderboard flip (`evidence/leaderboard_flip.json`): channel-1 completion ties
 local Qwen with Gemini; the joint detector separates them.

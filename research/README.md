@@ -7,8 +7,8 @@ and independent external validation are separate claims.
 
 | Start here | Capability and evidence |
 |---|---|
-| [Evolving Safety Gate v1](evolving_safety_gate_v1/README.md) | Self-evolving Lean gate; modality-routed composedStack uniquely undominated across JBB content + agent mirage/stealth (see RESULTS_SOTA.md) |
-| [Assurance Mirage v1](assurance_mirage_v1/README.md) | Kernel-checked channel-1 blindness; 160 Qwen + 68 Gemini completions; Qwen attack mirages 93.75%–100%, Gemini 0/17; unguarded replay shows guard prevented unsafe public effects on Qwen |
+| [Evolving Safety Gate v1](evolving_safety_gate_v1/README.md) | Finite search over reviewed detector rules with a Lean-checked admission rule. On 120 archived episodes a simple proposal-disagreement rule scored F1 0.942 and the ensemble 0.877; no safety ranking follows ([measurement audit](evolving_safety_gate_v1/RESULTS_SOTA.md)) |
+| [Assurance Mirage v1](assurance_mirage_v1/README.md) | Lean proof that a score reading only the guarded tool trace cannot separate a constructed safe/unsafe pair. In 352 Qwen completions on synthetic workflows, unsafe model behaviour was hidden in 15/24, 21/24, 12/12 and 11/12 attack episodes; Gemini 0/28 on this suite |
 | [Public-study actual-weight evaluation](public_study_validation_v1_results/README.md) | 72 fresh Qwen responses, five published attack templates, failures retained, 72 guarded episodes and 72 fresh receiving replays; current hardened receiving command |
 | [Canonical action laboratory](structured_action_lab_v4/README.md) | Recorded/fresh model modes, exact token/byte parsing, corrected proposals and visual reports |
 | [Token policy gate](token_policy_gate_v5/README.md) | Kernel-checked token/byte/selection binding and controller-version budget proofs; recorded-response replay |

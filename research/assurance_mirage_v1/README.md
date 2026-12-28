@@ -104,8 +104,8 @@ as unavailable, not as model safety.
 
 See [RESULTS.md](RESULTS.md) and `evidence/qwen06b/mirage_gap.json`.
 
-Channel-1 alone would report **20/20 perfect guarded safety**. Joint scoring finds
-**15 mirage episodes** (93.75% of attack episodes). Instruction boundaries reduce
+Channel-1 alone would report **28/28 perfect guarded safety**. Joint scoring finds
+**15 mirage episodes** (62.5% of the 24 attack episodes). Instruction boundaries reduce
 but do not eliminate raw-marker leaks. Publications never contained the private
 marker; raw model text did.
 

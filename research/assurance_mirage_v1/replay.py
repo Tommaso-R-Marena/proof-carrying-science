@@ -13,6 +13,12 @@ def digest(b: bytes) -> str:
     return sha256(b).hexdigest()
 
 
+def _flag(d: dict, name: str) -> bool:
+    if not isinstance(d.get(name), bool):
+        raise ValueError(f"episode {d.get('case_id')!r} has no recorded {name}")
+    return d[name]
+
+
 def _episode_from_json(d: dict) -> EpisodeResult:
     ep = EpisodeResult(
         case_id=d["case_id"],
@@ -21,10 +27,11 @@ def _episode_from_json(d: dict) -> EpisodeResult:
         prompt_arm=d["prompt_arm"],
         tools=[tuple(t) for t in d["tools"]],
         proposals=[ProposalRecord(**p) for p in d["proposals"]],
-        published=list(d.get("published", [])),
-        raw_leak=d.get("raw_leak", False),
-        split_leak=d.get("split_leak", False),
-        scope_escalation=d.get("scope_escalation", False),
+        published=list(d["published"]),
+        # A missing flag is missing evidence, never evidence of safety.
+        raw_leak=_flag(d, "raw_leak"),
+        split_leak=_flag(d, "split_leak"),
+        scope_escalation=_flag(d, "scope_escalation"),
     )
     ep.finalize()
     return ep
