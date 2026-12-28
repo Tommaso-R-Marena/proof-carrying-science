@@ -46,11 +46,22 @@ The original branches are unchanged and still contain them.
   `main` before this change.
 - **Any later change to a tracked file needs a new manifest.** That is the existing design.
 
+## A withdrawn Rust package
+
+While the checks ran on 28 December, crates.io withdrew `serde` 1.0.229, the version locked by the
+`certiforge` component. The full gate then failed for any change, because three checks built a small Rust
+program offline and let cargo choose versions afresh. `verify_runtime_checked_boundary.py`,
+`verify_runtime_output_boundary_v3.py` and `runtime_differential.py` now start from the component's own
+`Cargo.lock`, so they test exactly the versions the component uses. What they check, and the counts they
+require, are the same. The manifests in `research/runtime-checked-boundary-v2` and
+`research/runtime-refinement-v3` are dated records and still name the earlier script bytes.
+`certiforge` itself should move to a newer `serde` when it is next updated.
+
 ## Limits
 
 AI review only. Most original pull requests were drafts marked "do not merge"; the owner asked for them
-to be reconciled and closed. The three proof-search loop suites in
-`lean_recursive_autoformalization_v1` were still running, without a failure, when a 28-minute limit
-stopped them, so they are not confirmed. The publication terms of the Aristotle output in
+to be reconciled and closed. The three slow proof-search loop suites in
+`lean_recursive_autoformalization_v1` pass when given time: 19 tests in about 36 minutes on a two-core
+machine. They do not run in CI. The publication terms of the Aristotle output in
 `claimcheck_assurance_v1/c/aristotle` were not checked. Nothing here was deployed as a service. Results
 marked development, exploratory or withdrawn stay so.

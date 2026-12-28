@@ -60,6 +60,9 @@ def run_native(certiforge: Path) -> dict:
         for name, path in deps.items():
             manifest += f"{name} = {{ path = {json.dumps(str(path))} }}\n"
         (fixture / "Cargo.toml").write_text(manifest)
+        # Start from the component's own lock file. A fresh offline resolution refuses any locked crate that was
+        # later withdrawn from crates.io, and could pick versions the component itself does not use.
+        (fixture / "Cargo.lock").write_bytes((certiforge / "Cargo.lock").read_bytes())
         proc = subprocess.run(
             ["cargo", "run", "--offline", "--quiet", "--manifest-path", str(fixture / "Cargo.toml"),
              "--target-dir", str(certiforge / "target")],

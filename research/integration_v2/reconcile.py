@@ -19,7 +19,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = "docs/integration/2026-12-28/RECONCILIATION_V23.json"
-MANIFEST_SHA256 = 'a677105c5188bc4e5cb64243c7c1b3fea5aad0b494fa2dbea765a19c2dec6836'
+MANIFEST_SHA256 = '3796040f7919659ad1e05f710aa676069414bc158b5443d5a4027532669de3f8'
 API = "https://api.github.com/repos/Tommaso-R-Marena/proof-carrying-science/pulls?state=open&per_page=100"
 # Exact reviewed source references for reconciling the held research branch.
 # This adds a source rollback check; it does not release PR117 or grant authority.
@@ -92,10 +92,19 @@ REVIEWED_SUCCESSORS = {
         "2f6181e4809132ecd4e4d18091af6443e21b1bbaaa6851836245b004052ee4bb"),
     "scripts/check_reconciled_prs.py": (
         "59c9e8fd2b430fe0b1a29a0ba6c9da3063ace5c204ff199183a4111872f81191",
-        "dd50351a7d174e08a0a77141fa5850ed5237cb9017589ad1daafafa41bd8f8b1"),
+        "35035c6a9b7ec0b322f186bf2ed1a177c6b26b50e40b1c66695f7bd3a19e3537"),
+    "scripts/runtime_differential.py": (
+        "1e78bc91e0da05586ff72c1a2be6dc0c772da884cb9fe2624fe6b78b23eece06",
+        "1898847cbe7b51e64672da3845c5cb2965aafbcd4bc9cd9df78258f01065e195"),
     "scripts/test_reconciled_prs.py": (
         "d80be6425b6d5a87a2c8dc9b91d052badc17cef444ba6bd319077652a078af42",
         "64619ae6972575421a3ce2271ffb2aa612d2d3cbf5f020d01a9342b29394ae89"),
+    "scripts/verify_runtime_checked_boundary.py": (
+        "2c2e5eaa0420f9a8eaecce30d0c833baf124bb35edb1ce56c840bc60854bdde4",
+        "b9fa1c6a4d055b16c6fd84a4c148808138fb1f605d4766cf134fab90cf5f782e"),
+    "scripts/verify_runtime_output_boundary_v3.py": (
+        "e5ce6abd213da540f1335b5cd9507feda80a802d4ffda768201546665939a351",
+        "6b2b08c325c6e57cf5b1d79e16175a06295de2a5ca7937463cc2975f0edeed52"),
 }
 # </successors>
 
