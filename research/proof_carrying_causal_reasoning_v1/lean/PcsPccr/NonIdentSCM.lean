@@ -34,7 +34,7 @@ def witness : NonIdentWitness 𝓜 where
   m₁ := .A
   m₂ := .B
   obs_eq := rfl
-  target_ne := by native_decide
+  target_ne := by decide +kernel
 
 theorem interventional_not_observationally_determined :
     ¬ ∃ f : Nat → Rat, ∀ w : World, targetDo w = f (observe w) :=
@@ -42,7 +42,7 @@ theorem interventional_not_observationally_determined :
 
 /-- Explicit unequal interventional values. -/
 theorem targets_differ : targetDo .A ≠ targetDo .B := by
-  native_decide
+  decide +kernel
 
 theorem observations_agree : observe .A = observe .B := rfl
 

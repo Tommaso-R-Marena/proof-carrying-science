@@ -81,21 +81,21 @@ def pY1_doX1 : Rat := pY_do true true
 def frontdoor_Y1_X1 : Rat := frontdoor true true
 
 theorem frontdoor_matches_do_X1_Y1 : frontdoor_Y1_X1 = pY1_doX1 := by
-  native_decide
+  decide +kernel
 
 theorem pY1_doX1_value : pY1_doX1 = (5 : Rat) / 16 := by
-  native_decide
+  decide +kernel
 
 theorem frontdoor_Y1_X1_value : frontdoor_Y1_X1 = (5 : Rat) / 16 := by
-  native_decide
+  decide +kernel
 
 theorem pY1_doX0_value : pY_do false true = (9 : Rat) / 32 := by
-  native_decide
+  decide +kernel
 
 def ate : Rat := pY_do true true - pY_do false true
 
 theorem ate_value : ate = (1 : Rat) / 32 := by
-  native_decide
+  decide +kernel
 
 def pX1 : Rat := pX true
 
@@ -105,16 +105,16 @@ def pY1X1 : Rat :=
 
 def pY1_given_X1 : Rat := pY1X1 / pX1
 
-theorem pX1_pos : pX1 ≠ 0 := by native_decide
+theorem pX1_pos : pX1 ≠ 0 := by decide +kernel
 
 theorem association_ne_intervention : pY1_given_X1 ≠ pY1_doX1 := by
-  native_decide
+  decide +kernel
 
 theorem pY1_given_X1_value : pY1_given_X1 = (17 : Rat) / 48 := by
-  native_decide
+  decide +kernel
 
 theorem frontdoor_eq_intervention (xStar y : Bit) :
     frontdoor xStar y = pY_do xStar y := by
-  cases xStar <;> cases y <;> native_decide
+  cases xStar <;> cases y <;> decide +kernel
 
 end PcsPccr.SCMFrontDoor

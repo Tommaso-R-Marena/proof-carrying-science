@@ -8,7 +8,7 @@ Mechanisms:
   P(X=1 | Z=z) = (1 + ⟦z⟧) / 4
   P(Y=1 | X=x, Z=z) = (1 + ⟦x⟧ + 2⟦z⟧) / 8
 
-Results (native_decide on finite enumeration):
+Results (checked by the kernel with `decide +kernel` on a finite enumeration):
   P(Y_1 = 1 | X = 1) = P(Y = 1 | X = 1) = 5/12   (consistency)
   P(Y_1 = 1 | X = 0) = 7/20 ≠ P(Y = 1 | do(X = 1)) = 3/8
 -/
@@ -74,24 +74,24 @@ def cfY1_given_X (xStar xEv : Bit) : Rat :=
 def cf_Y1_given_X0 : Rat := cfY1_given_X true false
 def cf_Y1_given_X1 : Rat := cfY1_given_X true true
 
-theorem pX0_pos : pX false ≠ 0 := by native_decide
-theorem pX1_pos : pX true ≠ 0 := by native_decide
+theorem pX0_pos : pX false ≠ 0 := by decide +kernel
+theorem pX1_pos : pX true ≠ 0 := by decide +kernel
 
 /-- Consistency: Y_1 | X=1 equals observational P(Y=1|X=1). -/
 theorem consistency_Y1_given_X1 : cf_Y1_given_X1 = pY1_given_X true := by
-  native_decide
+  decide +kernel
 
 theorem consistency_value : cf_Y1_given_X1 = (5 : Rat) / 12 := by
-  native_decide
+  decide +kernel
 
 /-- Breakthrough separation: counterfactual ≠ interventional under confounding. -/
 theorem cf_ne_interventional_given_X0 : cf_Y1_given_X0 ≠ pY1_do true := by
-  native_decide
+  decide +kernel
 
 theorem cf_Y1_given_X0_value : cf_Y1_given_X0 = (7 : Rat) / 20 := by
-  native_decide
+  decide +kernel
 
 theorem interventional_Y1_doX1 : pY1_do true = (3 : Rat) / 8 := by
-  native_decide
+  decide +kernel
 
 end PcsPccr.SCMCounterfactual

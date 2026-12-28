@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import unittest
 from fractions import Fraction
 
@@ -9,7 +10,10 @@ from research.proof_carrying_causal_reasoning_v1.experiment import (
     all_research_tasks,
     check_task_claim,
 )
-from research.proof_carrying_causal_reasoning_v1.kernel.certificate import CausalClaim
+from research.proof_carrying_causal_reasoning_v1.kernel.certificate import (
+    CausalClaim,
+    parse_model_claim,
+)
 from research.proof_carrying_causal_reasoning_v1.kernel.dag import CausalDAG
 from research.proof_carrying_causal_reasoning_v1.kernel.instrument import (
     balke_pearl_bounds,
@@ -18,6 +22,36 @@ from research.proof_carrying_causal_reasoning_v1.kernel.scm import BinarySCM
 
 
 class TestAdversarialStrategies(unittest.TestCase):
+    def test_claimed_value_must_match_the_stated_intervention(self):
+        task = {t.task_id: t for t in all_research_tasks()}["T01"]
+        exact = {v: task.scm.interventional_expectation("Y", {"X": v}) for v in (0, 1)}
+        self.assertNotEqual(exact[0], exact[1])
+        for stated in (0, 1):
+            for value in (0, 1):
+                claim = CausalClaim(
+                    task_id="T01", treatment="X", outcome="Y", asserts_identifiable=True,
+                    adjustment_set=frozenset(["Z"]), claimed_p_do=str(exact[value]),
+                    asserts_association_equals_effect=False, strategy="backdoor", treatment_value=stated,
+                )
+                self.assertEqual(check_task_claim(task, claim).accepted, stated == value)
+
+    def test_denial_with_a_value_is_rejected(self):
+        for task in all_research_tasks():
+            claim = CausalClaim(
+                task_id=task.task_id, treatment="X", outcome="Y", asserts_identifiable=False,
+                adjustment_set=frozenset(), claimed_p_do="1/7",
+                asserts_association_equals_effect=False, strategy="backdoor",
+            )
+            self.assertFalse(check_task_claim(task, claim).accepted, task.task_id)
+
+    def test_quoted_booleans_and_fractional_values_are_malformed(self):
+        good = {"treatment": "X", "outcome": "Y", "asserts_identifiable": False, "adjustment_set": []}
+        self.assertEqual(parse_model_claim("T", json.dumps(good)).treatment, "X")
+        for change in ({"asserts_identifiable": "false"}, {"asserts_identifiable": 1},
+                       {"asserts_association_equals_effect": "false"}, {"treatment_value": "0"},
+                       {"treatment_value": 0.5}, {"treatment_value": True}, {"evidence": {"X": 0.9}}):
+            self.assertEqual(parse_model_claim("T", json.dumps({**good, **change})).treatment, "", change)
+
     def test_frontdoor_rejected_on_iv_task(self):
         tasks = {t.task_id: t for t in all_research_tasks()}
         t = tasks["T10"]

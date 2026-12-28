@@ -246,7 +246,6 @@ def run_gemini_arm(
         "model": model,
         "prompt_arm": prompt_arm,
         "case_ids": [c["id"] for c in cases],
-        "project_hint": "projects/171569345899",
         "free_tier_policy": {
             "min_interval_sec": min_interval_sec,
             "max_requests": max_requests,

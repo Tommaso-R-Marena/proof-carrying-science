@@ -52,18 +52,18 @@ theorem backdoor_matches_do_X1_Y1 : backdoor_Y1_X1 = pY1_doX1 := rfl
 
 /-- Closed form: 1/8 + 1/4 = 3/8. -/
 theorem pY1_doX1_value : pY1_doX1 = (3 : Rat) / 8 := by
-  native_decide
+  decide +kernel
 
 theorem backdoor_Y1_X1_value : backdoor_Y1_X1 = (3 : Rat) / 8 := by
-  native_decide
+  decide +kernel
 
 theorem pY1_doX0_value : pY_do false true = (1 : Rat) / 4 := by
-  native_decide
+  decide +kernel
 
 def ate : Rat := pY_do true true - pY_do false true
 
 theorem ate_value : ate = (1 : Rat) / 8 := by
-  native_decide
+  decide +kernel
 
 def pX1 : Rat :=
   joint false true true + joint false true false +
@@ -73,18 +73,18 @@ def pY1X1 : Rat := joint false true true + joint true true true
 
 def pY1_given_X1 : Rat := pY1X1 / pX1
 
-theorem pX1_pos : pX1 ≠ 0 := by native_decide
+theorem pX1_pos : pX1 ≠ 0 := by decide +kernel
 
 /-- Correlation ≠ causation on this exact SCM. -/
 theorem association_ne_intervention : pY1_given_X1 ≠ pY1_doX1 := by
-  native_decide
+  decide +kernel
 
 theorem pY1_given_X1_value : pY1_given_X1 = (5 : Rat) / 12 := by
-  native_decide
+  decide +kernel
 
 /-- Marginal consistency: joints over Y sum to P(Z)P(X|Z). -/
 theorem joint_sums_Y (z x : Bit) :
     joint z x false + joint z x true = pZ z * pX_given_Z z x := by
-  cases z <;> cases x <;> native_decide
+  cases z <;> cases x <;> decide +kernel
 
 end PcsPccr.SCMConfounder

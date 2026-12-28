@@ -133,7 +133,7 @@ Unit tests: **40/40** pass. Qualified snapshot: `results/qualified-v4/`.
 Gemini `gemini-3.5-flash-lite` on `{T10,T09,T02,T06}`: **4/4** accepted
 (evidence: `evidence/gemini-3.5-flash-lite-v4-adv/`).
 
-## Twin-network counterfactuals (v1.5 breakthrough)
+## Twin-network counterfactuals (v1.5 extension)
 
 Beyond interventional identification: exact Pearl abduction→action→prediction
 on finite binary Markovian SCMs with shared Unif[0,1] exogenous noise.
@@ -166,7 +166,7 @@ published Bernoulli oracle (`cladder-v1-meta-models.json` + balanced questions).
 | Excluded | `arrowhead` (serialized `params` CPTs do not regenerate CLadder live-model GT) |
 
 This is an **external oracle match**, not an LLM leaderboard score on CLadder NL
-prompts. It validates that the v1.5 counterfactual breakthrough agrees with an
+prompts. It shows that the v1.5 counterfactual code agrees with an
 independent community benchmark's causal engine on ATE and ETT.
 
 ## Gemini live (v1.5 counterfactual battery)
@@ -217,6 +217,14 @@ and `evidence/cladder-v1-causalcot-flash-lite/`.
 
 [Blinding, splits, failure analysis and independent replay](BLIND_EVALUATION.md).
 [Finite response models and sharp counterfactual bounds](FINITE_RESPONSE.md).
+
+## What the Lean files rely on
+
+Every Lean theorem listed in `FORMAL_BINDINGS` (`kernel/certificate.py`) uses only Lean's three
+standard axioms. Since 28 December 2026 this includes the finite structural-model theorems, which
+used `native_decide` before and therefore trusted the Lean compiler. Fifteen small graph-search
+examples in `Collider.lean` and `Confounder.lean` still use `native_decide`; no certificate cites
+them. All theorems concern specific small graphs and models, not causal inference in general.
 
 ## Non-claims
 

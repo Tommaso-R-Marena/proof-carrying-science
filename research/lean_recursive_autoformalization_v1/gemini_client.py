@@ -191,7 +191,7 @@ def probe_quota(*, model: str = DEFAULT_MODEL) -> dict[str, Any]:
         "note": (
             "Google Generative Language generateContent responses expose per-request "
             "usageMetadata but not project remaining RPM/TPM/RPD. View remaining quota "
-            "in Google AI Studio → Usage & Billing for project 171569345899. "
+            "in Google AI Studio → Usage & Billing for your project. "
             "This harness enforces local soft caps under published free-tier flash-lite limits."
         ),
         "assumed_free_tier_flash_lite": {

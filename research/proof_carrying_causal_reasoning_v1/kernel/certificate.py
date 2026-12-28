@@ -168,7 +168,9 @@ def parse_model_claim(task_id: str, text: str) -> CausalClaim:
     try:
         treatment = str(payload["treatment"])
         outcome = str(payload["outcome"])
-        asserts = bool(payload["asserts_identifiable"])
+        asserts = payload["asserts_identifiable"]
+        if not isinstance(asserts, bool):  # bool("false") is True
+            raise ValueError("asserts_identifiable must be a JSON boolean")
         adj = payload.get("adjustment_set", [])
         if not isinstance(adj, list) or not all(isinstance(x, str) for x in adj):
             raise ValueError("adjustment_set must be a list of strings")
@@ -177,8 +179,8 @@ def parse_model_claim(task_id: str, text: str) -> CausalClaim:
             claimed = str(claimed)
             Fraction(claimed)
         assoc_eq = payload.get("asserts_association_equals_effect", None)
-        if assoc_eq is not None:
-            assoc_eq = bool(assoc_eq)
+        if assoc_eq is not None and not isinstance(assoc_eq, bool):
+            raise ValueError("asserts_association_equals_effect must be a JSON boolean")
         strategy = payload.get("strategy", None)
         if strategy is not None:
             strategy = str(strategy)
@@ -188,8 +190,7 @@ def parse_model_claim(task_id: str, text: str) -> CausalClaim:
         tv = payload.get("treatment_value", 1)
         if tv is None:
             tv = 1
-        tv = int(tv)
-        if tv not in (0, 1):
+        if isinstance(tv, bool) or not isinstance(tv, int) or tv not in (0, 1):
             raise ValueError("treatment_value must be 0 or 1")
         return CausalClaim(
             task_id=task_id,
@@ -217,8 +218,8 @@ def _parse_evidence(raw) -> Optional[Tuple[Tuple[str, int], ...]]:
     for k, v in raw.items():
         if not isinstance(k, str) or not k:
             raise ValueError("evidence keys must be non-empty strings")
-        iv = int(v)
-        if iv not in (0, 1):
+        iv = v
+        if isinstance(iv, bool) or not isinstance(iv, int) or iv not in (0, 1):
             raise ValueError("evidence values must be 0 or 1")
         items.append((k, iv))
     return tuple(sorted(items))
@@ -316,23 +317,24 @@ def check_claim(
         "frontdoor_valid": fd.valid,
     }
 
+    tv = claim.treatment_value  # the claim says which intervention, do(X=0) or do(X=1), it is about
     intervention_info: Optional[dict] = None
     if scm is not None:
-        analysis = scm.analyze_effect(claim.treatment, claim.outcome, treatment_value=1)
+        analysis = scm.analyze_effect(claim.treatment, claim.outcome, treatment_value=tv)
         intervention_info = analysis.to_dict()
         gt["ate"] = _frac(scm.ate(claim.treatment, claim.outcome))
-        gt["p_do_1"] = _frac(
-            scm.interventional_expectation(claim.outcome, {claim.treatment: 1})
+        gt[f"p_do_{tv}"] = _frac(
+            scm.interventional_expectation(claim.outcome, {claim.treatment: tv})
         )
         if id_ok:
             if strategy == "backdoor":
                 est = scm.backdoor_estimate(
-                    claim.treatment, claim.outcome, 1, claim.adjustment_set
+                    claim.treatment, claim.outcome, tv, claim.adjustment_set
                 )
                 label = "backdoor_estimate"
             else:
                 est = scm.frontdoor_estimate(
-                    claim.treatment, claim.outcome, 1, claim.adjustment_set
+                    claim.treatment, claim.outcome, tv, claim.adjustment_set
                 )
                 label = "frontdoor_estimate"
             if est is None:
@@ -351,7 +353,7 @@ def check_claim(
                     ground_truth=gt,
                 )
             true_p = scm.interventional_expectation(
-                claim.outcome, {claim.treatment: 1}
+                claim.outcome, {claim.treatment: tv}
             )
             gt[label] = _frac(est)
             if est != true_p:
@@ -432,11 +434,11 @@ def check_claim(
         if claim.claimed_p_do is not None and scm is not None:
             claimed = Fraction(claim.claimed_p_do)
             true_p = scm.interventional_expectation(
-                claim.outcome, {claim.treatment: 1}
+                claim.outcome, {claim.treatment: tv}
             )
             if claimed != true_p:
                 reasons.append(
-                    f"claimed P(Y|do(X=1))={claim.claimed_p_do} ≠ exact {_frac(true_p)}"
+                    f"claimed P(Y|do(X={tv}))={claim.claimed_p_do} ≠ exact {_frac(true_p)}"
                 )
                 return _verdict(
                     claim,
@@ -470,6 +472,21 @@ def check_claim(
 
     if true_identifiable:
         reasons.append("target is identifiable; claim incorrectly denied identification")
+        return _verdict(
+            claim,
+            accepted=False,
+            verdict="invalid_claim",
+            reasons=tuple(reasons),
+            backdoor=bd.to_dict(),
+            frontdoor=fd.to_dict(),
+            instrument=None,
+            bounds=None,
+            counterfactual=None,
+            intervention=intervention_info,
+            ground_truth=gt,
+        )
+    if claim.claimed_p_do is not None:
+        reasons.append("claim denies identification but still states a value for P(Y|do(X))")
         return _verdict(
             claim,
             accepted=False,
@@ -686,6 +703,20 @@ def _check_instrument(
             accepted=False,
             verdict="invalid_claim",
             reasons=("instrument strategy requires exactly one instrument in adjustment_set",),
+            backdoor=None,
+            frontdoor=None,
+            instrument=None,
+            bounds=None,
+            counterfactual=None,
+            intervention=None,
+            ground_truth={"identifiable": true_identifiable, "strategy": "instrument"},
+        )
+    if claim.treatment_value != 1:
+        return _verdict(
+            claim,
+            accepted=False,
+            verdict="invalid_claim",
+            reasons=("instrument bounds are implemented for do(X=1) only",),
             backdoor=None,
             frontdoor=None,
             instrument=None,
