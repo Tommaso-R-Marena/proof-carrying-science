@@ -14,7 +14,7 @@ from urllib.parse import unquote,urlsplit
 ROOT=Path(__file__).resolve().parents[1]
 CURRENT=frozenset(('README.md','formal/README.md','site/README.md','research/README.md',
     'research/integration_v2/README.md','research/public_study_validation_v1_results/README.md',
-    'docs/integration/2026-10-29/README.md'))
+    'docs/integration/2026-10-29/README.md','docs/integration/2026-12-28/README.md'))
 
 
 def audit():

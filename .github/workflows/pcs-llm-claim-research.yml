@@ -1,0 +1,55 @@
+name: PCS experimental LLM claim extraction and Lean 4.28 smoke
+
+on:
+  pull_request:
+    paths:
+      - "research/llm_claim_harness_v1/**"
+      - ".github/workflows/pcs-llm-claim-research.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  experimental-source-and-kernel-check:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Run offline adversarial tests (no API keys)
+        run: python -m unittest discover -s research/llm_claim_harness_v1/tests -v
+      - name: Install checksum-pinned Lean 4.28.0
+        shell: bash
+        run: source scripts/activate_lean_428.sh
+      - name: Check generated arithmetic, CSV and exact OLS propositions in actual Lean
+        run: python -m research.llm_claim_harness_v1.check_live_lean
+
+  experimental-continuous-response-bound:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install checksum-pinned Lean 4.28 and Mathlib 4.28 cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          source scripts/activate_lean_428.sh
+          lake exe cache get
+      - name: Independently check universal continuous-response bounds and source anchors
+        shell: bash
+        run: |
+          set -euo pipefail
+          source scripts/activate_lean_428.sh
+          python -m research.llm_claim_harness_v1.check_continuous_lean_v12

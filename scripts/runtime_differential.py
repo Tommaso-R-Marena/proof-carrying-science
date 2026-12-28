@@ -197,6 +197,9 @@ class ForgeRunner:
         toml = '[package]\nname="pcs-runtime-differential"\nversion="0.1.0"\nedition="2021"\n[dependencies]\nserde_json="1"\n'
         toml += "".join(f"{k}={{path={json.dumps(str(v))}}}\n" for k,v in deps.items())
         (crate / "Cargo.toml").write_text(toml)
+        # Start from the component's own lock file. A fresh offline resolution refuses any locked crate that was
+        # later withdrawn from crates.io, and could pick versions the component itself does not use.
+        (crate / "Cargo.lock").write_bytes((checkout / "Cargo.lock").read_bytes())
         run(["cargo", "build", "--offline", "--manifest-path", str(crate / "Cargo.toml")], timeout=300)
         self.binary = crate / "target/debug/pcs-runtime-differential"
         self.counter = 0

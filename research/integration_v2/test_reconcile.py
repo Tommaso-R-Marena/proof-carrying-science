@@ -400,13 +400,20 @@ def test_v21_preserves_frozen_v20_and_protected_proofs_with_exact_dependency_suc
     assert old==gate._git(gate.ROOT,"show",gate.PR117_PROTECTED_HEAD+":"+old_path)
     manifest=gate._json((gate.ROOT/gate.MANIFEST).read_bytes())
     assert hashlib.sha256((gate.ROOT/gate.MANIFEST).read_bytes()).hexdigest()==gate.MANIFEST_SHA256
-    assert len(manifest["prs"])==72 and {p["number"] for p in manifest["prs"] if p["number"]>=196}=={196,197}
+    assert len(manifest["prs"])==93 and {p["number"] for p in manifest["prs"] if p["number"]>=196}=={196,197}|gate.PRS_20261228
     for name in [*manifest["workflow_adaptations"],
                  "formal/PCS/V2/ProofGatedArtifacts.lean",
                  "formal/PCS/V2/ProofGatedAudit.lean",
                  "formal/PCS/V2/ProofGatedInference.lean"]:
         previous=gate._git(gate.ROOT,"show",gate.PR117_PROTECTED_HEAD+":"+name)
         expected=previous.replace(b"leanprover/lean-action@24581d74d674803a25a81b10b059c5c0cdd344c6",b"leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64") if name.startswith(".github/") else previous
+        if name.startswith(".github/"):
+            for old_pin,new_pin in gate.ACTION_PINS_20261228.items():expected=expected.replace(old_pin.encode(),new_pin.encode())
+        if name==gate.SOURCE_POLICY_WORKFLOW:   # G2: the gate step moves first and runs isolated; nothing else changes
+            step=b"      - name: Exact reviewed combined-source contract\n        run: python -m research.integration_v2.reconcile --require-committed\n"
+            first=b"      - name: Audit revision, repository governance, and Python source\n"
+            assert expected.count(step)==1 and expected.count(first)==1
+            expected=expected.replace(step,b"").replace(first,gate.ISOLATED_GATE_STEP.encode()+first)
         assert (gate.ROOT/name).read_bytes()==expected
 
 
@@ -426,9 +433,137 @@ def test_v21_unknown_added_source_is_not_admitted(fixture):
     with pytest.raises(ValueError):gate._verify(root,m)
 
 
+V22='docs/integration/2026-11-05/RECONCILIATION_V22.json'
+V22_SHA256='28cc42a65a20f1d7697833d8a6ecca0f8cb37ac787f9eaeeb7ffc3686d26ce83'
+
+
 def test_v22_keeps_the_fully_qualified_v21_intake_manifest_unchanged():
     raw=(gate.ROOT/'docs/integration/2026-11-05/RECONCILIATION_V21.json').read_bytes()
     assert hashlib.sha256(raw).hexdigest()=='7fbd145fbf737ab0b2f1ef653a13ff26920e956137942dad67bfdb8c48566bde'
-    current=gate._json((gate.ROOT/gate.MANIFEST).read_bytes())
+    current=gate._json((gate.ROOT/V22).read_bytes())
     assert current['format']=='pcs-source-reconciliation-v22'
     assert current['predecessor_manifest']==dict(commit='0b521f39af99f5856b69dfcc25bc274ec9dc804a',path='docs/integration/2026-11-05/RECONCILIATION_V21.json',sha256=hashlib.sha256(raw).hexdigest())
+
+
+def test_v23_keeps_v22_and_every_earlier_pr_record_unchanged():
+    raw=(gate.ROOT/V22).read_bytes()
+    assert hashlib.sha256(raw).hexdigest()==V22_SHA256
+    assert raw==gate._git(gate.ROOT,"show","bc78660b5fac857fce3873eb6cda0445d1903da1:"+V22)
+    v22,current=gate._json(raw),gate._json((gate.ROOT/gate.MANIFEST).read_bytes())
+    assert current['format']=='pcs-source-reconciliation-v23'
+    assert current['predecessor_manifest']==dict(commit='bc78660b5fac857fce3873eb6cda0445d1903da1',path=V22,sha256=V22_SHA256)
+    assert current['prs'][:72]==v22['prs'] and {p['number'] for p in current['prs'][72:]}==gate.PRS_20261228
+    assert current['workflow_adaptations']==v22['workflow_adaptations']
+    assert current['control_paths']==sorted((set(v22['control_paths'])-{V22})|{gate.MANIFEST})
+    assert current['snapshot'][V22]==dict(sha256=V22_SHA256,mode='100644')
+    assert not set(v22['snapshot'])-set(current['snapshot'])
+    # Only the named successors change an earlier file, and none of them is production or formal source.
+    changed={n for n,identity in v22['snapshot'].items() if current['snapshot'][n]!=identity}
+    assert changed==set(gate.REVIEWED_SUCCESSORS)
+    assert not [n for n in changed if n.startswith(('pcs/','formal/'))]
+    assert not [n for n in set(current['snapshot'])-set(v22['snapshot']) if n.startswith(('pcs/','formal/'))]
+    assert current['release_ready'] is current['pcs_authority'] is False
+
+
+def test_v23_successors_bind_the_exact_protected_and_current_bytes():
+    for name,(old,new) in gate.REVIEWED_SUCCESSORS.items():
+        assert hashlib.sha256(gate._git(gate.ROOT,"show","bc78660b5fac857fce3873eb6cda0445d1903da1:"+name)).hexdigest()==old
+        assert gate._identity(gate.ROOT,name)=={"sha256":new,"mode":"100644"}
+        for recorded in ({"sha256":"0"*64,"mode":"100644"},{"sha256":old,"mode":"100755"}):
+            with pytest.raises(ValueError,match="predecessor"):
+                gate._current_expected(name,recorded)
+
+
+@pytest.fixture
+def current_fixture(fixture):
+    """V23 shape over the same disposable Git repository."""
+    root,m=fixture
+    m=copy.deepcopy(m);m["format"]="pcs-source-reconciliation-v23"
+    template=m["prs"][0]
+    for number in [196,197,*sorted(gate.PRS_20261228)]:
+        m["prs"].append(dict(copy.deepcopy(template),number=number))
+    m["control_paths"]=["src/module.py"]
+    m["tree_only_imports"]=[dict(number=n,title="t",head="1"*40,base="2"*40,reason="withheld history",
+                                 files=copy.deepcopy([{k:v for k,v in template["files"][0].items() if k!="location"}]))
+                            for n in sorted(gate.TREE_ONLY_PRS)]
+    return root,m
+
+
+def test_v23_records_omitted_files_and_tree_only_imports(current_fixture):
+    root,m=current_fixture
+    result=gate._verify(root,m)
+    assert result["prs_checked"]==93 and result["tree_only_imports"]=={"EXACT":2}
+    item=m["prs"][-1]["files"][0]
+    m["prs"][-1]["files"][0]=dict(path=item["path"],historical=item["historical"],relation="INTEGRATION_CONTROL",reason="gate source")
+    assert gate._verify(root,m)["relations"]["INTEGRATION_CONTROL"]==1
+
+
+@pytest.mark.parametrize("attack",["missing_pr","unknown_pr","old_pr_omission","omitted_but_present","no_reason","extra_field",
+    "not_a_control","tree_only_missing","tree_only_changed","tree_only_false_equality","tree_only_duplicate","tree_only_no_reason"])
+def test_v23_omissions_and_imports_fail_closed(current_fixture,attack):
+    root,m=current_fixture
+    last,imported=m["prs"][-1],m["tree_only_imports"][0]
+    item=last["files"][0]
+    omitted=dict(path=item["path"],historical=item["historical"],relation="NOT_INCLUDED",reason="left out")
+    if attack=="missing_pr":m["prs"].pop()
+    elif attack=="unknown_pr":last["number"]=999
+    elif attack=="old_pr_omission":m["prs"][0]["files"][0]=dict(omitted,relation="INTEGRATION_CONTROL")
+    elif attack=="omitted_but_present":last["files"][0]=omitted
+    elif attack=="no_reason":last["files"][0]=dict(omitted,relation="INTEGRATION_CONTROL",reason=" ")
+    elif attack=="extra_field":last["files"][0]=dict(omitted,relation="INTEGRATION_CONTROL",candidate=item["candidate"])
+    elif attack=="not_a_control":
+        m["control_paths"]=[];last["files"][0]=dict(omitted,relation="INTEGRATION_CONTROL")
+    elif attack=="tree_only_missing":m["tree_only_imports"].pop()
+    elif attack=="tree_only_changed":imported["files"][0]["candidate"]={"sha256":"0"*64,"mode":"100644"}
+    elif attack=="tree_only_false_equality":imported["files"][0]["relation"]="REVIEWED_CHANGE"
+    elif attack=="tree_only_duplicate":imported["files"].append(copy.deepcopy(imported["files"][0]))
+    elif attack=="tree_only_no_reason":imported["reason"]=""
+    with pytest.raises(ValueError):
+        gate._verify(root,m)
+
+
+def test_v23_withheld_history_is_not_reachable():
+    """Neither imported head, nor any commit that added a withheld response, is an ancestor of this source."""
+    heads=[r["head"] for r in gate._json((gate.ROOT/gate.MANIFEST).read_bytes())["tree_only_imports"]]
+    for sha in [*heads,"f17649caba19eb9ccdffc6346b2c7fc01af7d893","dbe31d72c39704d91421563bb46863ec836c84b3","87900a17fc051a34ecce72f0d4f6e72d7999597f"]:
+        assert subprocess.run(["git","merge-base","--is-ancestor",sha,"HEAD"],cwd=gate.ROOT,capture_output=True).returncode!=0
+
+
+def test_g2_source_policy_runs_the_gate_first_through_the_isolated_launcher():
+    """Nothing but checkout and setup-python runs before the gate, and no other step calls it un-isolated."""
+    text=(gate.ROOT/gate.SOURCE_POLICY_WORKFLOW).read_text()
+    job=text.split("\n  source-policy:\n",1)[1].split("\n  core-full-gate:\n",1)[0]
+    assert job.count(gate.ISOLATED_GATE_STEP)==1
+    before=job[:job.index(gate.ISOLATED_GATE_STEP)]
+    assert before.count("\n      - ")==2 and "actions/checkout@" in before and "actions/setup-python@" in before and "run:" not in before
+    assert "python -m research.integration_v2.reconcile" not in text
+
+
+def test_g2_launcher_runs_only_the_gate_sources(tmp_path):
+    """The launcher on a stand-in gate: files planted where `python -m` would import them never run; the exit code passes through."""
+    import sys
+    pkg = tmp_path / "research" / "integration_v2"
+    pkg.mkdir(parents=True)
+    (pkg / "__init__.py").write_text("")
+    (pkg / "reconcile.py").write_text("import json, sys\nprint(json.dumps(sys.argv[1:]))\nraise SystemExit(7)\n")
+    marker = tmp_path / "MARKER"
+    for planted in ("json.py", "research.py", "nt.py", "research/__init__.py"):
+        (tmp_path / planted).write_text("open(%r, 'a').write(%r)\n" % (str(marker), planted))
+
+    def launch(*flags):
+        return subprocess.run([sys.executable, *flags, "-", str(tmp_path), "--require-committed"],
+                              input=gate.ISOLATED_GATE_LAUNCHER, capture_output=True, text=True)
+
+    def fresh():                      # a new, empty bytecode directory for each run, as mktemp -d gives in CI
+        cache = tmp_path / ("cache%d" % len(list(tmp_path.glob("cache*"))))
+        cache.mkdir()
+        return "pycache_prefix=" + str(cache)
+    run = launch("-I", "-B", "-X", fresh())
+    assert run.returncode == 7 and json.loads(run.stdout) == ["--require-committed"] and not marker.exists()
+    # not isolated; writing bytecode; an empty prefix (as when mktemp fails); no prefix
+    for flags in (("-B", "-X", fresh()), ("-I", "-X", fresh()), ("-I", "-B", "-X", "pycache_prefix="), ("-I", "-B")):
+        run = launch(*flags)
+        assert run.returncode == 1 and "no new empty bytecode directory" in run.stderr and not marker.exists(), flags
+    (pkg / "__init__.abi3.so").write_bytes(b"")
+    run = launch("-I", "-B", "-X", fresh())
+    assert run.returncode == 1 and "beside the gate's sources" in run.stderr and not marker.exists()

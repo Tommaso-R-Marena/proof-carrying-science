@@ -1,0 +1,387 @@
+{
+  "format": "pcs-open-pr-reconciliation-v2",
+  "date": "2026-12-28",
+  "predecessor": {
+    "path": "docs/reconciliation/OPEN_PRS.json",
+    "sha256": "5d69305871d78e262ba3dfa25349743efa11577491f645da8583a15b7398fe05"
+  },
+  "repositories": [
+    {
+      "repository": "Tommaso-R-Marena/proof-carrying-science",
+      "protected": {
+        "main": "bc78660b5fac857fce3873eb6cda0445d1903da1"
+      },
+      "open_prs": [
+        {
+          "number": 199,
+          "title": "Research: trainable Proof-JEPA, checker-guided RL and matched-budget Lean benchmarks",
+          "head": "0b95715834addb6f8712a33aa6154e4eed254af2",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/199",
+          "handling": "RETAINED_HISTORY",
+          "note": "Research package."
+        },
+        {
+          "number": 200,
+          "title": "Research: Safety-JEPA, independent tool shielding and counterexample-guided RL",
+          "head": "3f257ac1e2d197a420da5a79b90822e09c2374e5",
+          "base_branch": "research/proof-jepa-rl-v1-20261105",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/200",
+          "handling": "RETAINED_HISTORY",
+          "note": "Research package; a guarded score of zero unsafe actions is by construction."
+        },
+        {
+          "number": 201,
+          "title": "research: source-grounded scientific intake and independent replay",
+          "head": "d42088ef28a3f6b6bfb72b10318d270d11eea0e9",
+          "base_branch": "research/safety-jepa-v1-20261105",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/201",
+          "handling": "RETAINED_HISTORY",
+          "note": "Research package."
+        },
+        {
+          "number": 202,
+          "title": "research: scientific interpretation, independent probes and checked biochemical models",
+          "head": "b612d3d174793ac046b5c93282b24995acadffdb",
+          "base_branch": "research/scientific-intelligence-v1-20261106",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/202",
+          "handling": "RETAINED_HISTORY",
+          "note": "Research package; a replay weakness is documented in KNOWN_ISSUES.md."
+        },
+        {
+          "number": 203,
+          "title": "research: source-grounded scientific semantics and prospective validation",
+          "head": "26a8adda12dbb7fd949f14eeddee3d7d870cadd1",
+          "base_branch": "research/scientific-understanding-v2-20261106",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/203",
+          "handling": "RETAINED_HISTORY",
+          "note": "Research package."
+        },
+        {
+          "number": 204,
+          "title": "Research: delegated action authority with signed approvals and state-bound replay",
+          "head": "991e0a5969e937f8ae96a07d43a83f4b3640b35b",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/204",
+          "handling": "RETAINED_HISTORY",
+          "note": "Superseded by 205, which contains it."
+        },
+        {
+          "number": 205,
+          "title": "Research: delegated effect finality and independent two-ledger audit (stacked #204)",
+          "head": "71b2edf786be2a8ae667a9345ef2699480a43481",
+          "base_branch": "research/delegated-action-gate-v1-20261107",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/205",
+          "handling": "RETAINED_HISTORY",
+          "note": "Self-approval by a delegate fixed."
+        },
+        {
+          "number": 207,
+          "title": "research: independently replayable scientific study reviews and retained negative validation",
+          "head": "7ae6c72265c60368386d2b5c34d3921e386e4ede",
+          "base_branch": "research/scientific-semantics-v3-20261106",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/207",
+          "handling": "RETAINED_HISTORY",
+          "note": "Review labels corrected; contains 199 to 203."
+        },
+        {
+          "number": 208,
+          "title": "research: EvidenceKernel v16 exact selection-aware causal verification (isolated)",
+          "head": "805f8284ec62c8f5174d086494e3b0aed38debfa",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/208",
+          "handling": "RETAINED_HISTORY",
+          "note": "Contained in 210."
+        },
+        {
+          "number": 209,
+          "title": "research: Writ/18 claim-linked execution readback, independent checker and formal model",
+          "head": "3e4d390b487ed6694b23aa928f0af83cd90fd972",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/209",
+          "handling": "RETAINED_HISTORY",
+          "note": "Four proof files and both workflows repaired."
+        },
+        {
+          "number": 210,
+          "title": "Research: EvidenceKernel v17–v28, exact inference and witnessed randomization (draft)",
+          "head": "c2d3b13c56378b740023cc88daf6b3bbe499d505",
+          "base_branch": "research/evidencekernel-design-aware-v16-20261109",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/210",
+          "handling": "RETAINED_HISTORY",
+          "note": "Verdict wording clarified."
+        },
+        {
+          "number": 211,
+          "title": "research: PCS Gemini/OpenRouter–Lean v1–v12 — source-bound continuous OLS bounds",
+          "head": "55ed9b4daa7c9d56fe52e77ccf39f3b6acd1390a",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/211",
+          "handling": "RETAINED_HISTORY",
+          "note": "Models that may cost money refused by default."
+        },
+        {
+          "number": 212,
+          "title": "research: ClaimCheck v1 and v1.1 — kernel-checked reported statistics; a proved mismatch is not an accusation (draft)",
+          "head": "75cc1ea328cfaa58d5b6f50efcd7b5f44f19876e",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/212",
+          "handling": "FILES_ONLY",
+          "note": "Imported as files. The branch history contains 22 model responses that the owner withheld on 2026-11-24, so no retained history reaches this head."
+        },
+        {
+          "number": 216,
+          "title": "research: ClaimCheck assurance — kernel-checked source binding, canonical claims part, verdict non-escalation, decoy bound (draft)",
+          "head": "0ff8d553213ad6553e5bbe846ffae5d6249525ec",
+          "base_branch": "tommaso-r-marena/festive-galileo-4a5m5k",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/216",
+          "handling": "FILES_ONLY",
+          "note": "Imported as files. The branch history contains 22 model responses that the owner withheld on 2026-11-24, so no retained history reaches this head."
+        },
+        {
+          "number": 217,
+          "title": "research: Formally Verified Incremental Certificate Revalidation v0 (draft)",
+          "head": "6290dda1ee7c83aa5664137a85d84dd0407befac",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/217",
+          "handling": "RETAINED_HISTORY",
+          "note": "Trusted reuse bound to the registry; proof claims corrected."
+        },
+        {
+          "number": 218,
+          "title": "research: Proof-Carrying Scientific Reasoning v0 (draft)",
+          "head": "6bd4c16e609c50feb344a8c057c756deb3e071f3",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/218",
+          "handling": "RETAINED_HISTORY",
+          "note": "Three checker weaknesses fixed."
+        },
+        {
+          "number": 219,
+          "title": "research: Proof-Carrying Causal Reasoning v1 — claim→identify→intervene/counterfactual certificates (draft)",
+          "head": "2d906ee9ef9f6f792eede3741280fa7f2a7244ff",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/219",
+          "handling": "RETAINED_HISTORY",
+          "note": "Checker respects the stated intervention; withdrawn score marked."
+        },
+        {
+          "number": 220,
+          "title": "Research on robust policy monitoring and evidence for detector promotions",
+          "head": "29112e8efad95e2ade53877d8c1b650e85f94675",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/220",
+          "handling": "RETAINED_HISTORY",
+          "note": "Overclaims corrected; licences added."
+        },
+        {
+          "number": 221,
+          "title": "research: Reference-checked Lean autoformalization and FormL4 audit",
+          "head": "1b58bd9fe39ec2577b0bf7d2c1d1a428db36e6da",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/221",
+          "handling": "RETAINED_HISTORY",
+          "note": "Invalid comparison withdrawn; unlicensed proofs and an unpackaged module left out."
+        },
+        {
+          "number": 226,
+          "title": "Bump actions/setup-node from 7.0.0 to 7.2.0",
+          "head": "c649aa54d5bfad5c48bec2234cab353933f87577",
+          "base_branch": "main",
+          "draft": false,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/226",
+          "handling": "RETAINED_HISTORY",
+          "note": "Action update."
+        },
+        {
+          "number": 229,
+          "title": "Bump github/codeql-action/init from 4.39.1 to 4.39.7",
+          "head": "9877e3c8ecf6eb65974c0bb023bdf4255c05d974",
+          "base_branch": "main",
+          "draft": false,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/229",
+          "handling": "RETAINED_HISTORY",
+          "note": "Action update."
+        },
+        {
+          "number": 230,
+          "title": "Bump github/codeql-action/analyze from 4.39.1 to 4.39.7",
+          "head": "c59364534634b8645d6ca0b542e3511453596f85",
+          "base_branch": "main",
+          "draft": false,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/230",
+          "handling": "RETAINED_HISTORY",
+          "note": "Action update."
+        },
+        {
+          "number": 231,
+          "title": "Bump leanprover/lean-action from 1.7.0 to 1.8.0",
+          "head": "e46f1fc13712d1c011639ea6eb94b933aa09cd69",
+          "base_branch": "main",
+          "draft": false,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science/pull/231",
+          "handling": "RETAINED_HISTORY",
+          "note": "Action update."
+        }
+      ],
+      "never_retained": [
+        "f17649caba19eb9ccdffc6346b2c7fc01af7d893",
+        "dbe31d72c39704d91421563bb46863ec836c84b3",
+        "87900a17fc051a34ecce72f0d4f6e72d7999597f"
+      ]
+    },
+    {
+      "repository": "Tommaso-R-Marena/proof-carrying-science-site",
+      "protected": {
+        "main": "de5c242664b72dc07b05c892fdbb74ead88b8a16"
+      },
+      "open_prs": [
+        {
+          "number": 149,
+          "title": "Research page: check a number printed in a paper against its data (ClaimCheck, v1.1 verdicts, local kernel runner)",
+          "head": "fc6c7a468f3a614c5126f65092aa5e2d7b817974",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science-site/pull/149",
+          "handling": "RETAINED_HISTORY",
+          "note": "ClaimCheck page; readings with unsettled publication rights left out."
+        },
+        {
+          "number": 150,
+          "title": "docs: Cloudflare read-only baseline and protected implementation roadmap",
+          "head": "e737fc7bb1a7949f26b7aef8713fcbfc874203fb",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science-site/pull/150",
+          "handling": "RETAINED_HISTORY",
+          "note": "Access-token details removed from the notes."
+        },
+        {
+          "number": 151,
+          "title": "fix: surface cron failures and isolate maintenance duties (no deployment)",
+          "head": "0e084e716af21483d93f620bb88af1f10b2cf9ad",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science-site/pull/151",
+          "handling": "RETAINED_HISTORY",
+          "note": "Contained in 152."
+        },
+        {
+          "number": 152,
+          "title": "feat: recoverable Cron expiry, audit archive replay and bounded email outbox (staged)",
+          "head": "6ec457b6036897733d11730044d637e0645f4d80",
+          "base_branch": "fix/cron-independent-fail-closed-2026-11-13",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science-site/pull/152",
+          "handling": "RETAINED_HISTORY",
+          "note": "Contained in 157; scheduled mail keeps working until migration 0026 is applied."
+        },
+        {
+          "number": 153,
+          "title": "security/perf: preserve static trust headers, protect JSON API, and cache only CSS/SVG",
+          "head": "914dd444c5c339da4ceba00a5185222009221c01",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science-site/pull/153",
+          "handling": "RETAINED_HISTORY",
+          "note": "Merged."
+        },
+        {
+          "number": 155,
+          "title": "audit: exact-source successor review dossiers, negative controls and non-authoritative CI",
+          "head": "d87fde5e924f3ed09cafadf0d0cdd1c16ecbc3eb",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science-site/pull/155",
+          "handling": "RETAINED_HISTORY",
+          "note": "Merged."
+        },
+        {
+          "number": 156,
+          "title": "security: offline Cloudflare deployment provenance checks and bypass-detection tests",
+          "head": "cd55336f8e1da89423c23f76afea7452e842dadf",
+          "base_branch": "main",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science-site/pull/156",
+          "handling": "RETAINED_HISTORY",
+          "note": "Merged."
+        },
+        {
+          "number": 157,
+          "title": "audit: private D1 restore rehearsal with checksum pins, immutable source and migration-integrity checks",
+          "head": "a39cfb42276d09a0e502ebfd691cb332f2d41fda",
+          "base_branch": "feat/cron-atomic-outbox-recovery-2026-11-13",
+          "draft": true,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science-site/pull/157",
+          "handling": "RETAINED_HISTORY",
+          "note": "Merged."
+        },
+        {
+          "number": 158,
+          "title": "Bump actions/setup-node from 4.4.0 to 7.1.0",
+          "head": "225659ea356beaf03f8d4fc3a50ac43776d09dac",
+          "base_branch": "main",
+          "draft": false,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science-site/pull/158",
+          "handling": "RETAINED_HISTORY",
+          "note": "Action update."
+        },
+        {
+          "number": 159,
+          "title": "Bump actions/download-artifact from 4.3.0 to 8.0.2",
+          "head": "6be8ab0a4abed6f53e655643931187ff0e380867",
+          "base_branch": "main",
+          "draft": false,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science-site/pull/159",
+          "handling": "RETAINED_HISTORY",
+          "note": "Action update."
+        },
+        {
+          "number": 160,
+          "title": "Bump wrangler from 4.156.0 to 4.169.0",
+          "head": "831fa3e7f9ea7093f596650b7e247f39525d8906",
+          "base_branch": "main",
+          "draft": false,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science-site/pull/160",
+          "handling": "RETAINED_HISTORY",
+          "note": "Wrangler 4.169.0; superseded by 4.177.0, recorded without its changes."
+        },
+        {
+          "number": 161,
+          "title": "Bump playwright from 1.64.1 to 1.65.1",
+          "head": "9fb296675f20ec54e9e10b7f8999b0fe04fc5134",
+          "base_branch": "main",
+          "draft": false,
+          "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science-site/pull/161",
+          "handling": "RETAINED_HISTORY",
+          "note": "Playwright update."
+        }
+      ],
+      "never_retained": [],
+      "merged_first": {
+        "number": 162,
+        "url": "https://github.com/Tommaso-R-Marena/proof-carrying-science-site/pull/162",
+        "merge_commit": "de5c242664b72dc07b05c892fdbb74ead88b8a16"
+      }
+    }
+  ]
+}

@@ -84,6 +84,9 @@ def native_controls(certiforge: Path) -> dict:
         for name in ("certir", "certir-interpreter"):
             manifest += f"{name} = {{ path = {json.dumps(str(certiforge / 'crates' / name))} }}\n"
         (fixture / "Cargo.toml").write_text(manifest)
+        # Start from the component's own lock file. A fresh offline resolution refuses any locked crate that was
+        # later withdrawn from crates.io, and could pick versions the component itself does not use.
+        (fixture / "Cargo.lock").write_bytes((certiforge / "Cargo.lock").read_bytes())
         record = execute(["cargo", "run", "--offline", "--quiet", "--manifest-path", str(fixture / "Cargo.toml"),
                           "--target-dir", str(certiforge / "target")], cwd=certiforge)
     if record["returncode"]:
