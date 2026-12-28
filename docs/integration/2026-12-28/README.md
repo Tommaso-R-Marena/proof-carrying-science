@@ -42,8 +42,8 @@ The original branches are unchanged and still contain them.
   first and isolated, before any other repository code (change G2, reviewed on #212).
 - The branch `archive/source-intake-20261228` keeps the original commits. **Do not delete it.** In
   November this was a tag; the tool used today could not push tags, and the check pins the exact commit
-  either way. `scripts/check_reconciled_prs.py` names that commit. `pcs/` and `formal/` are identical to `main`
-  before this change.
+  either way. `scripts/check_reconciled_prs.py` names that commit. `pcs/` and `formal/` are identical to
+  `main` before this change.
 - **Any later change to a tracked file needs a new manifest.** That is the existing design.
 
 ## Limits
@@ -52,5 +52,5 @@ AI review only. Most original pull requests were drafts marked "do not merge"; t
 to be reconciled and closed. The three proof-search loop suites in
 `lean_recursive_autoformalization_v1` were still running, without a failure, when a 28-minute limit
 stopped them, so they are not confirmed. The publication terms of the Aristotle output in
-`claimcheck_assurance_v1/c/aristotle` were not checked. Nothing here was deployed as a service. Results marked development,
-exploratory or withdrawn stay so.
+`claimcheck_assurance_v1/c/aristotle` were not checked. Nothing here was deployed as a service. Results
+marked development, exploratory or withdrawn stay so.
