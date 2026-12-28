@@ -33,10 +33,8 @@ frozen English→IR corpus under discrete grammar-extension rulebooks.
 | Store | CAS + Lean file oracle | CAS + Python reference gate |
 | Artifact | weight/bias model | sorted rule id set |
 
-Lean-learning-v2 sealed formalization artifacts remain untouched. A thin
-discoverability re-export lives at
-`pcs/experimental/prover/recursive_autoformalization_v1.py` and only imports
-this research package.
+Lean-learning-v2 sealed formalization artifacts remain untouched. Nothing in the
+installable `pcs` package imports this research package.
 
 ## Measured (this branch)
 
@@ -82,7 +80,7 @@ expansions fell `52→18` with proved count preserved. Lean module
 
 ## Continual self-repair
 
-`continual_self_repair.py` is the breakthrough controller: propose → dual-gate →
+`continual_self_repair.py` is the repair loop: propose → dual-gate →
 on REJECT diagnose → repair → re-gate → CAS-promote only on ACCEPT. Illegal
 rule removals are rejected and ignored; formalization-only expansions are
 repaired by combining a proof-expanding rule. Measured: 3/5 rejects repaired,

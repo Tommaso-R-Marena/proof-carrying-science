@@ -44,7 +44,7 @@ expansions **`52 → 18`** with proved count preserved (`6→6`).
 Lean `ProofGatedProofCoupled.lean` specializes the formalization gate to
 proved/unproved certificates with `accept_sound` and strict-loss theorems.
 
-### Continual self-repair (breakthrough)
+### Continual self-repair
 
 `continual_self_repair.py` closes the one-shot gap: on REJECT it diagnoses,
 repairs, re-gates, and CAS-promotes only on ACCEPT (HEAD unchanged otherwise).

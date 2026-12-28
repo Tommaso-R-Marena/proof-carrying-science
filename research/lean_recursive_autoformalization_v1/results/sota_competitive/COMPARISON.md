@@ -1,3 +1,5 @@
+> **Withdrawn.** The comparison below is not valid. The 63.75% covers 80 selected items with several attempts each, counts a statement as correct if it compiles, and includes two statements whose meaning changed. The published 46.28% covers all 970 items under a different protocol. The miniF2F row has the same problem. The `beats_*` flags in `sota_competitive_summary.json` are withdrawn too; that file is kept unchanged. See [STATEMENT_EVALUATION.md](../../STATEMENT_EVALUATION.md).
+
 # Competitive SOTA push results (research only)
 
 ## Stack
