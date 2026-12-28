@@ -41,7 +41,7 @@ class LinearSourceTests(unittest.TestCase):
         self.git('add','.');self.git('commit','-qm',message);return self.git('rev-parse','HEAD')
 
     def check(self):
-        return checker._retained_sources(self.root,self.base,self.intake,'retained-intake',
+        return checker._retained_sources(self.root,self.base,self.intake,'refs/tags/retained-intake',
             [self.first,self.second],{'controller.py'})
 
     def test_real_squash_keeps_exact_science_and_retained_original_lineage(self):
@@ -68,7 +68,7 @@ class LinearSourceTests(unittest.TestCase):
 
     def test_retargeted_retention_tag_is_rejected(self):
         self.git('tag','-f','retained-intake',self.base)
-        with self.assertRaisesRegex(AssertionError,'tag differs'):self.check()
+        with self.assertRaisesRegex(AssertionError,'reference differs'):self.check()
 
     def test_missing_retention_tag_is_rejected(self):
         self.git('tag','-d','retained-intake')
@@ -78,7 +78,7 @@ class LinearSourceTests(unittest.TestCase):
         self.git('checkout','-qb','unreviewed',self.base);self.write('third.py','outside intake\n')
         unrelated=self.commit('unrelated');self.git('checkout','linear-main')
         with self.assertRaises(subprocess.CalledProcessError):
-            checker._retained_sources(self.root,self.base,self.intake,'retained-intake',[unrelated],{'controller.py'})
+            checker._retained_sources(self.root,self.base,self.intake,'refs/tags/retained-intake',[unrelated],{'controller.py'})
 
     def test_dirty_controller_is_not_self_authorizing(self):
         self.write('controller.py','uncommitted replacement\n')
@@ -113,11 +113,11 @@ class CurrentRepositorySquash(unittest.TestCase):
         registry=json.loads((root/checker.REGISTRY).read_text())
         entry=next(e for e in registry['repositories'] if e['repository'].split('/')[-1]==name)
         baseline=entry['protected']['main']
-        tags=[checker.INTAKES[name][1],checker.PREVIOUS_INTAKES[name][1]]
+        refs=[checker.INTAKES[name][1],checker.PREVIOUS_INTAKES[name][1]]
         def original(*args):return subprocess.check_output(['git','-C',str(root),*args],text=True).strip()
         objects=Path(original('rev-parse','--git-path','objects'))
         if not objects.is_absolute():objects=(root/objects).resolve()
-        tree=original('rev-parse','HEAD^{tree}');tag_objects={tag:original('rev-parse','refs/tags/'+tag) for tag in tags}
+        tree=original('rev-parse','HEAD^{tree}');ref_objects={ref:original('rev-parse',ref) for ref in refs}
         exclude=Path(original('rev-parse','--git-path','info/exclude'))
         if not exclude.is_absolute():exclude=root/exclude
         with tempfile.TemporaryDirectory(prefix='pcs-squash-source-') as folder:
@@ -131,7 +131,7 @@ class CurrentRepositorySquash(unittest.TestCase):
             def isolated(*args):return subprocess.check_output(['git','-c','core.bare=false',*args],cwd=root,env=env,text=True).strip()
             squash=isolated('commit-tree',tree,'-p',baseline,'-m','Isolated linear integration fixture; no protected ref mutation')
             isolated('update-ref','HEAD',squash)
-            for tag,tag_object in tag_objects.items():isolated('update-ref','refs/tags/'+tag,tag_object)
+            for ref,ref_object in ref_objects.items():isolated('update-ref',ref,ref_object)
             isolated('read-tree','HEAD')
             self.assertEqual(isolated('rev-parse','HEAD^{tree}'),tree)
             self.assertEqual(len(isolated('rev-list','--parents','-n','1','HEAD').split()),2)

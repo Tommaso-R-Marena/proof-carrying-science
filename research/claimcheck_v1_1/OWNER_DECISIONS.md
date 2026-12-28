@@ -133,7 +133,8 @@ On that basis, and with no independent human review:
   execute them.**
 - **H1-b was kept.** Files were imported without the branch history. None of the 22 withheld
   responses, and none of the commits that added them, is reachable from `main` or from the
-  retained-source tag. They remain in the original pull-request branches.
+  retained source, which is the branch `archive/source-intake-20261228` (the tool used could not push
+  a tag). They remain in the original pull-request branches.
 - **D1 to D3** and the website page were handled in the website repository on the same terms, without
   the six examples whose readings came from the Nemotron model (L2(a) is still open).
 - Wording that called three published papers' numbers "real discrepancies" now says "apparent,

@@ -10,15 +10,16 @@ REGISTRY='docs/reconciliation/OPEN_PRS_20261228.json'
 REGISTRY_SHA256='3a5db962b888cfe12f381ef9d58d536f0b0657fefa0d332e4197c230db1f7c0c'
 
 # Exact qualified source histories, retained independently of linear main history.
-# A mutable branch/tag name is not trusted in place of its exact object ID.
+# A mutable branch/tag name is not trusted in place of its exact object ID. This intake is kept by the branch
+# archive/source-intake-20261228: deleting or moving that branch makes this check fail. Each repository's copy of
+# this file names its own intake only.
 INTAKES={
- 'proof-carrying-science':('150f83c44fa00bb9642c4a2ba954fe5350cf5014','pcs-source-intake/core-open-prs-v2-20261228'),
- 'proof-carrying-science-site':('30e6cf348bb837d757e56d8bd9e74044ef424f6d','pcs-source-intake/site-open-prs-v2-20261228'),
+ 'proof-carrying-science':('0000000000000000000000000000000000000000','refs/remotes/origin/archive/source-intake-20261228'),
 }
 # The intakes of 2026-11-05. Each is an ancestor of its successor, so every earlier original head stays retained.
 PREVIOUS_INTAKES={
- 'proof-carrying-science':('0b521f39af99f5856b69dfcc25bc274ec9dc804a','pcs-source-intake/core-open-prs-v1-20261105'),
- 'proof-carrying-science-site':('d35e2b5e6b29e0a27dc0cb117986895fd58c1456','pcs-source-intake/site-open-prs-v1-20261105'),
+ 'proof-carrying-science':('0b521f39af99f5856b69dfcc25bc274ec9dc804a','refs/tags/pcs-source-intake/core-open-prs-v1-20261105'),
+ 'proof-carrying-science-site':('d35e2b5e6b29e0a27dc0cb117986895fd58c1456','refs/tags/pcs-source-intake/site-open-prs-v1-20261105'),
 }
 EXPECTED={
  'proof-carrying-science':{199,200,201,202,203,204,205,207,208,209,210,211,212,216,217,218,219,220,221,226,229,230,231},
@@ -47,8 +48,8 @@ def _tree(root,ref):
    meta,path=row.split(b'\t',1);result[path.decode()]=tuple(meta.decode().split())
  return result
 
-def _retained_sources(root,main,intake,tag,heads,controls):
- assert git(root,'rev-parse','refs/tags/'+tag+'^{commit}')==intake,'Retained source tag differs'
+def _retained_sources(root,main,intake,ref,heads,controls):
+ assert git(root,'rev-parse',ref+'^{commit}')==intake,'Retained source reference differs'
  for earlier,later in [(main,'HEAD'),(main,intake),*[(sha,intake) for sha in heads]]:
   subprocess.run(['git','-C',str(root),'merge-base','--is-ancestor',earlier,later],check=True,capture_output=True)
  before=_tree(root,intake);after=_tree(root,'HEAD')
@@ -58,13 +59,13 @@ def _retained_sources(root,main,intake,tag,heads,controls):
   path=Path(root)/name
   assert path.is_file() and not path.is_symlink(),'Regular integration control required: '+name
  assert not git(root,'status','--porcelain','--untracked-files=all'),'Working source differs from committed snapshot'
- return {'qualified_source_commit':intake,'retention_tag':tag,
+ return {'qualified_source_commit':intake,'retention_reference':ref,
          'original_ancestry_preserved_at_intake':True,
          'selected_noncontrol_source_files_checked':len(set(before)-controls),
          'current_main_may_use_squash_history':True}
 
 def _not_retained(root,intake,commits):
- """Commits that carry withheld material must not become reachable from the permanent tag."""
+ """Commits that carry withheld material must not become reachable from the retained source."""
  for sha in commits:
   assert not _ancestor(root,sha,intake),'Withheld history is reachable from the retained source: '+sha
 
@@ -78,7 +79,7 @@ def check(roots,manifest):
  if not __debug__:raise RuntimeError("Do not disable source-check assertions")
  raw=Path(manifest).read_bytes()
  if hashlib.sha256(raw).hexdigest()!=REGISTRY_SHA256:raise ValueError("Original PR registry differs from reviewed digest")
- if not roots or not set(roots)<=set(EXPECTED):raise ValueError("At least one known candidate repository is required")
+ if not roots or not set(roots)<=set(INTAKES):raise ValueError("Name the repository that this copy of the check belongs to")
  data=json.loads(raw);assert data['format']=='pcs-open-pr-reconciliation-v2';result=[]
  assert {r['repository'].split('/')[-1] for r in data['repositories']}==set(EXPECTED)
  for entry in data['repositories']:
@@ -92,10 +93,10 @@ def check(roots,manifest):
   excluded=[p['head'] for p in prs if p['handling']=='FILES_ONLY']+entry['never_retained']
   for sha in [main,*heads,*excluded]:
    assert len(sha)==40 and all(c in '0123456789abcdef' for c in sha)
-  previous,previous_tag=PREVIOUS_INTAKES[name]
-  assert git(root,'rev-parse','refs/tags/'+previous_tag+'^{commit}')==previous,'Previous retained source tag differs'
-  intake,tag=INTAKES[name]
-  lineage=_retained_sources(root,main,intake,tag,[previous,*heads],CONTROLS[name])
+  previous,previous_ref=PREVIOUS_INTAKES[name]
+  assert git(root,'rev-parse',previous_ref+'^{commit}')==previous,'Previous retained source reference differs'
+  intake,ref=INTAKES[name]
+  lineage=_retained_sources(root,main,intake,ref,[previous,*heads],CONTROLS[name])
   _not_retained(root,intake,excluded)
   if name=='proof-carrying-science':_core_source(root,main)
   if name=='proof-carrying-science-site':
