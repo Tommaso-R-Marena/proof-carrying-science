@@ -18,8 +18,8 @@ import subprocess
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
-MANIFEST = "docs/integration/2026-11-05/RECONCILIATION_V22.json"
-MANIFEST_SHA256 = '28cc42a65a20f1d7697833d8a6ecca0f8cb37ac787f9eaeeb7ffc3686d26ce83'
+MANIFEST = "docs/integration/2026-12-28/RECONCILIATION_V23.json"
+MANIFEST_SHA256 = 'b12866c81e211a55dd5fb0bffb2cabfc8ec44e2bb59a9af72bb4ceee5a292432'
 API = "https://api.github.com/repos/Tommaso-R-Marena/proof-carrying-science/pulls?state=open&per_page=100"
 # Exact reviewed source references for reconciling the held research branch.
 # This adds a source rollback check; it does not release PR117 or grant authority.
@@ -37,6 +37,111 @@ PR117_CONFLICT_PATHS = frozenset({
 RECEIVER_CLEANUP_TEST = "research/scientific_receiver_v1/tests/test_host.py"
 RECEIVER_CLEANUP_OLD = "46916b52b9bfa2443a71ea106fd8fe891c626a1df5318eb347a65b6e1aa25a8a"
 RECEIVER_CLEANUP_NEW = "1952bd78f5f9a787a5fd1617e45dd2c75fe9d4188e87535e017e2e72317b4aba"
+
+# V23 successors. V22's 72 PR records stay byte-identical, so a file that they classify and that changed on
+# 2026-12-28 is listed here with its exact earlier and current bytes. Nothing else may replace a recorded source.
+# <successors>
+REVIEWED_SUCCESSORS = {
+    ".github/workflows/model-assurance-studio-research.yml": (
+        "6a0d30e14ea2fb082bd1d97e766b441fb2182ad1a4ec0f93cad1a36f39fd41a8",
+        "97b26e64acd1417be8aa1495ffa4742d9b206a2f026e9dd58efcf3992129b3fd"),
+    ".github/workflows/pcs-ci.yml": (
+        "1cd4b0a2b2672c75e36451545d5f9daa71a1e58f0b895eac6376aef639734f40",
+        "97298eb4c34414e4174cc0ff8c75c2b0714588c1871730b1a3fa2449fd52e0db"),
+    ".github/workflows/pcs-flux-detective-v1.yml": (
+        "faf3c46b2b09039d709f9707483aa8d6b0ddc89c0899a5ec3817181f7aef262e",
+        "3581e5f3d4d54288f041cd528e87e1bde02fd9db3c11d20aaf60ee9d9ea57b04"),
+    ".github/workflows/pcs-promotion.yml": (
+        "69ce0b8da774aae1cd4469695bd875137fe19fb85e14cba2196c932a5500dbc9",
+        "32b898dfbf66854ecdf855dbe2210f2b6237e0feed8acbfd721320b895305acb"),
+    ".github/workflows/pcs-public-codeql.yml": (
+        "390234a253f5667cd0a697a9d37dec5074f2c9d513d01d108ef1014f1fc8a1de",
+        "a87ceb8cdbd60eb7805bfffc487a220edb36d85bef9fdaba7da4eb359fe10d7b"),
+    ".github/workflows/pcs-public-full-verification.yml": (
+        "bb920a828812bcf3db3df4620b883a2595294db9dd9e64d11d4a0dc6b52567cf",
+        "b5f88c2b31be1936af3d639ec167a74ef578a7f1504ca378a98a15d5e70add35"),
+    ".github/workflows/pcs-reconciled-source.yml": (
+        "96d58f334b19a475d69c67c89ec11bb7fa6300ec407d19e840880a5ceee24d4d",
+        "cab5dcda0b75f19094dcdb2b0baadcd5ae0c827b74adc31819113bc65aada4c1"),
+    ".github/workflows/pcs-required-self-hosted.yml": (
+        "90e37efe5630f5c7a8c82e25ab9c2fe82d4f0a183b92d9dbd651656ff1a628ea",
+        "78ead317abdcb0e885ac6de67c408cd7fda7d78c350e763789b1e2184839473d"),
+    ".github/workflows/pcs-submission.yml": (
+        "40fa8fec5ad97252c8704db1e81076731be4567172c4402ddfd79f3c3848ff4f",
+        "e36cde13f46e0cdbc2e67b94fc351767f80ae40558a4bbbe0d4306050e9324e0"),
+    ".github/workflows/v06-normalized-set.yml": (
+        "bb3c7ddb40ab4cbbfd0037f77bddd66b7f79c87a05bd9e2e3f795a31113c3aff",
+        "45685eb0c4813919dadfa9a9b222692dbb99929e2c3a648db65a4f8dbed7761a"),
+    "NOTICE": (
+        "046cb5bfb66accc7a64c69b7b2447ceb73f09af957f95dcfa33ec9ae2b827158",
+        "ff5e2b08ac3b15a6fc327a7feaf9d80db4b8d4f16ba7a38e33509bb263f74856"),
+    "research/README.md": (
+        "35ec86b7f1c7e48cd46533770119edad1295dfb187e18eef78fdd41d569fb2a9",
+        "c88f102245ecdae053edebbe6a0505abc1e04796bea2901173674c48d2817d9e"),
+    "research/integration_v1/source_gate.py": (
+        "0760cdfd6473b8ffc7220146ec76555152b684895da2b15dc15a55017a6bf58e",
+        "2347dbe1e5eae9396dd4608d71e007380b8fca93d6abd7e073b5436c613fe9b9"),
+    "research/integration_v2/README.md": (
+        "a201f76d486fa29b5e2f97914bba2dd78c2c74f4df3a4afef2fcf5eb4f0ad3ea",
+        "f09eb1773b6d8dfb29b9868c745c0173abe4222e7e1f17cd4a4f847220107f3c"),
+    "scripts/audit_current_readmes.py": (
+        "9e51c1c27bd2ab65a3ef95a0438a4a74c1d79181a68191795bf7dfd346a79255",
+        "2f6181e4809132ecd4e4d18091af6443e21b1bbaaa6851836245b004052ee4bb"),
+    "scripts/check_reconciled_prs.py": (
+        "59c9e8fd2b430fe0b1a29a0ba6c9da3063ace5c204ff199183a4111872f81191",
+        "92e9b7fe86382bd83de3327095a31d116409037357c0820c53382b9d154bf249"),
+    "scripts/test_reconciled_prs.py": (
+        "d80be6425b6d5a87a2c8dc9b91d052badc17cef444ba6bd319077652a078af42",
+        "98c0d2406d617347d3003d81a8b053f21bef248981c55af2034bc1134c5097a2"),
+}
+# </successors>
+
+# PRs reconciled on 2026-12-28 with their original commits, and the two imported as files only: PR212 and PR216
+# carry commits with model responses that the owner withheld, so no retained history may reach their heads.
+PRS_20261228 = frozenset({199, 200, 201, 202, 203, 204, 205, 207, 208, 209, 210, 211,
+                          217, 218, 219, 220, 221, 226, 229, 230, 231})
+TREE_ONLY_PRS = frozenset({212, 216})
+# Exact action updates from PR229, PR230 and PR231, checked against the publishers' tags.
+ACTION_PINS_20261228 = {
+    "leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64":
+        "leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c",
+    "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1":
+        "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+    "actions/setup-node@820762786026740c76f36085b0efc47a31fe5020":
+        "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+    "9b3254085494b55a0f7c4c2b3d2d52cc712ce370": "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
+}
+
+# G2 (reviewed on PR212): in source-policy the gate runs first, before any repository code, in Python's
+# isolated mode through this launcher, so that no file a pull request adds can run before the tree is checked.
+SOURCE_POLICY_WORKFLOW = ".github/workflows/pcs-public-full-verification.yml"
+ISOLATED_GATE_LAUNCHER = """import os, runpy, sys, tempfile
+# Refuse unless isolated (-I), not writing bytecode (-B) and reading cached bytecode only from a new, empty
+# directory (-X pycache_prefix): without that, cached bytecode beside the gate's sources could replace them.
+prefix = sys.pycache_prefix
+if not (sys.flags.isolated and sys.flags.dont_write_bytecode and prefix and os.path.isdir(prefix) and not os.listdir(prefix)):
+    sys.exit("source contract refused before the gate ran: not isolated, or no new empty bytecode directory")
+root = sys.argv.pop(1)
+gate = os.path.join(root, "research", "integration_v2")
+# Only the gate's reviewed sources may run before it has checked the tree. A compiled module or a package
+# beside them would be imported in their place, so refuse it; __pycache__ is never read (-X pycache_prefix).
+unexpected = sorted(n for n in os.listdir(gate) if not n.endswith(".py") and n not in ("README.md", "__pycache__"))
+if unexpected:
+    sys.exit("source contract refused before the gate ran: %s beside the gate's sources" % unexpected)
+# One new directory on the import path, holding only research/integration_v2 (a link to the gate's sources):
+# no other file of the repository can be imported, so none can replace a module the gate imports.
+view = tempfile.mkdtemp()
+os.mkdir(os.path.join(view, "research"))
+os.symlink(gate, os.path.join(view, "research", "integration_v2"))
+sys.path.append(view)
+runpy.run_module("research.integration_v2.reconcile", run_name="__main__", alter_sys=True)
+"""
+ISOLATED_GATE_STEP = ("      - name: Exact reviewed combined-source contract\n"
+                      "        shell: bash\n"
+                      "        run: |\n"
+                      "          " + 'python -I -B -X pycache_prefix="$(mktemp -d)" - "$PWD" --require-committed <<\'PY\'\n'
+                      + "".join("          " + line for line in ISOLATED_GATE_LAUNCHER.splitlines(True))
+                      + "          PY\n")
 
 WORKFLOW_PREDECESSOR_TREE = "1fdf12112394c1ad7438e2add4460fba8fd34da0"
 
@@ -78,7 +183,12 @@ def _identity(root, name):
 
 
 def _current_expected(name, recorded):
-    """Bind the reviewed test repair without changing historical classifications."""
+    """Bind the exact reviewed successors without changing historical classifications."""
+    if name in REVIEWED_SUCCESSORS:
+        old, new = REVIEWED_SUCCESSORS[name]
+        if recorded not in ({"sha256": old, "mode": "100644"}, {"sha256": new, "mode": "100644"}):
+            raise ValueError("reviewed successor predecessor identity differs: " + name)
+        return {"sha256": new, "mode": "100644"}
     if name != RECEIVER_CLEANUP_TEST:
         return recorded
     if recorded != {"sha256": RECEIVER_CLEANUP_OLD, "mode": "100644"}:
@@ -126,15 +236,56 @@ def _historical_identities(root, prs):
     return {key: {"mode": mode, "sha256": hashes[oid]} for key, (mode, oid) in wanted.items()}
 
 
+def _unbound(manifest, number, source, item, tracked):
+    """PR files with no reviewed counterpart here: left out for a stated reason, or one of the gate's controls."""
+    if manifest["format"] != "pcs-source-reconciliation-v23" or number not in PRS_20261228 | TREE_ONLY_PRS:
+        raise ValueError("only a 2026-12-28 PR may record an omitted source")
+    if set(item) != {"path", "historical", "relation", "reason"} or type(item["reason"]) is not str or not item["reason"].strip():
+        raise ValueError("omitted source requires exactly one stated reason")
+    if item["relation"] == "NOT_INCLUDED" and source in tracked:
+        raise ValueError("source recorded as omitted is present: " + source)
+    if item["relation"] == "INTEGRATION_CONTROL" and (source not in manifest["control_paths"] or source not in tracked):
+        raise ValueError("source recorded as a control is not one: " + source)
+
+
+def _tree_only(root, manifest, tracked):
+    """PR212 and PR216 were imported as files. Their heads are recorded but deliberately not reachable."""
+    records = manifest["tree_only_imports"]
+    if [r["number"] for r in records] != sorted(TREE_ONLY_PRS):
+        raise ValueError("tree-only import census differs")
+    counts = Counter()
+    for record in records:
+        if set(record) != {"number", "title", "head", "base", "reason", "files"} or not record["reason"]:
+            raise ValueError("tree-only import record differs")
+        if not all(re.fullmatch("[0-9a-f]{40}", record[k]) for k in ("head", "base")):
+            raise ValueError("exact commit identities required")
+        if len({item["path"] for item in record["files"]}) != len(record["files"]) or not record["files"]:
+            raise ValueError("tree-only import has duplicate or no files")
+        for item in record["files"]:
+            name = _path(item["path"])
+            if item["relation"] in {"NOT_INCLUDED", "INTEGRATION_CONTROL"}:
+                _unbound(manifest, record["number"], name, item, tracked)
+            else:
+                if name not in tracked or _identity(root, name) != _current_expected(name, item["candidate"]):
+                    raise ValueError("tree-only source identity differs: " + name)
+                if (item["historical"] == item["candidate"]) != (item["relation"] == "EXACT"):
+                    raise ValueError("source equality classification differs")
+            counts[item["relation"]] += 1
+    return dict(counts)
+
+
 def _verify(root, manifest):
     """Internal checker; the CLI accepts only the compiled-in manifest digest."""
-    if manifest["format"] not in {"pcs-source-reconciliation-v12", "pcs-source-reconciliation-v13", "pcs-source-reconciliation-v14", "pcs-source-reconciliation-v15", "pcs-source-reconciliation-v16", "pcs-source-reconciliation-v17", "pcs-source-reconciliation-v18", "pcs-source-reconciliation-v19", "pcs-source-reconciliation-v20", "pcs-source-reconciliation-v21", "pcs-source-reconciliation-v22"}:
+    if manifest["format"] not in {"pcs-source-reconciliation-v12", "pcs-source-reconciliation-v13", "pcs-source-reconciliation-v14", "pcs-source-reconciliation-v15", "pcs-source-reconciliation-v16", "pcs-source-reconciliation-v17", "pcs-source-reconciliation-v18", "pcs-source-reconciliation-v19", "pcs-source-reconciliation-v20", "pcs-source-reconciliation-v21", "pcs-source-reconciliation-v22", "pcs-source-reconciliation-v23"}:
         raise ValueError("unsupported reconciliation")
     prs = manifest["prs"]
     numbers = [p["number"] for p in prs]
-    expected_count = 72 if manifest["format"] in {"pcs-source-reconciliation-v21", "pcs-source-reconciliation-v22"} else 70
+    current = manifest["format"] == "pcs-source-reconciliation-v23"
+    expected_count = 72 + len(PRS_20261228) if current else 72 if manifest["format"] in {"pcs-source-reconciliation-v21", "pcs-source-reconciliation-v22"} else 70
     if len(numbers) != len(set(numbers)) or len(prs) != expected_count:
         raise ValueError("incomplete or duplicate PR census")
+    if current and {n for n in numbers if n >= 199} != PRS_20261228:
+        raise ValueError("2026-12-28 PR census differs")
     if [p["number"] for p in prs if p["disposition"] == "HELD"] != [117]:
         raise ValueError("explicit PR117 hold must remain")
     counts = Counter()
@@ -154,9 +305,14 @@ def _verify(root, manifest):
         if pr["disposition"] == "REVIEWED_ADAPTATION" and not pr["review"]:
             raise ValueError("adaptation has no explicit review")
         for item in entries:
-            source, target = _path(item["path"]), _path(item["location"])
+            source = _path(item["path"])
             if historical_identities[pr["head"], source] != item["historical"]:
                 raise ValueError("historical source identity differs")
+            if item["relation"] in {"NOT_INCLUDED", "INTEGRATION_CONTROL"}:
+                _unbound(manifest, pr["number"], source, item, tracked)
+                counts[item["relation"]] += 1
+                continue
+            target = _path(item["location"])
             if target not in tracked or _identity(root, target) != _current_expected(target, item["candidate"]):
                 raise ValueError(f"reviewed source identity differs: {target}")
             equal = item["historical"] == item["candidate"]
@@ -165,7 +321,9 @@ def _verify(root, manifest):
             if not equal and pr["disposition"] not in {"REVIEWED_ADAPTATION", "HELD"}:
                 raise ValueError("unreviewed adaptation")
             counts[item["relation"]] += 1
-    return {"format": "pcs-source-reconciliation-check-v22", "source_review_complete": True,
+    imports = _tree_only(root, manifest, tracked) if current else {}
+    return {"format": "pcs-source-reconciliation-check-v23", "source_review_complete": True,
+            "tree_only_imports": imports,
             "prs_checked": len(prs), "source_bindings_checked": sum(counts.values()),
             "relations": dict(counts), "dispositions": dict(Counter(p["disposition"] for p in prs)),
             "held_prs": [117], "release_ready": False, "pcs_authority": False,
@@ -196,7 +354,7 @@ def _snapshot(root, manifest):
         _identity(root, name)
 
 
-def workflow_successor(raw, *, update_python=False, update_codeql=False, pytest_context=False, combined_source=False, transport_dependencies=False, update_lean_action=False):
+def workflow_successor(raw, *, update_python=False, update_codeql=False, pytest_context=False, combined_source=False, transport_dependencies=False, update_lean_action=False, action_pins_20261228=False):
     """Only fixed dependency, source-contract and bootstrap transformations may vary."""
     from .boundary import PROFILES
     text = raw.decode("utf-8")
@@ -209,6 +367,9 @@ def workflow_successor(raw, *, update_python=False, update_codeql=False, pytest_
     if update_lean_action:
         text = text.replace("leanprover/lean-action@24581d74d674803a25a81b10b059c5c0cdd344c6",
                             "leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64")
+    if action_pins_20261228:
+        for old_pin, new_pin in ACTION_PINS_20261228.items():
+            text = text.replace(old_pin, new_pin)
     def boundary(match):
         if match[1] not in PROFILES:
             raise ValueError("unknown predecessor preservation profile")
@@ -217,10 +378,10 @@ def workflow_successor(raw, *, update_python=False, update_codeql=False, pytest_
     if pytest_context:
         text = text.replace("python -m pytest ", "python -m pytest -p research.integration_v2.pytest_phase_context ")
     if combined_source:
-        needle = "      - name: Exercise disclosure-audit unit tests\n"
+        needle = "      - name: Audit revision, repository governance, and Python source\n"
         if text.count(needle) != 1:
             raise ValueError("exact public CI source-step insertion point required")
-        text = text.replace(needle, "      - name: Exact reviewed combined-source contract\n        run: python -m research.integration_v2.reconcile --require-committed\n" + needle)
+        text = text.replace(needle, ISOLATED_GATE_STEP + needle)
     if transport_dependencies:
         needle = "          bash scripts/core_ci_cloudflare.sh\n"
         if text.count(needle) != 1:
@@ -243,8 +404,8 @@ def _workflows(root, manifest):
             raise ValueError("preserved predecessor workflow differs")
         contextual = name in {".github/workflows/pcs-" + profile + "-v1.yml" for profile in
                               ("local-weights", "causal-firewall", "relational-release", "compositional-disclosure")}
-        allowed = {workflow_successor(old, update_python=p, update_codeql=c, pytest_context=t, combined_source=extra, transport_dependencies=deps, update_lean_action=lean_update)
-                   for lean_update in (False, True)
+        allowed = {workflow_successor(old, update_python=p, update_codeql=c, pytest_context=t, combined_source=extra, transport_dependencies=deps, update_lean_action=lean_update, action_pins_20261228=pins)
+                   for lean_update in (False, True) for pins in (False, True)
                    for p in (False, True) for c in (False, True)
                    for t in ((False, True) if contextual else (False,))
                    for extra in ((False, True) if name == ".github/workflows/pcs-public-full-verification.yml" else (False,))
@@ -311,8 +472,8 @@ def check(*, require_committed=False, live=False):
     if hashlib.sha256(raw).hexdigest() != MANIFEST_SHA256:
         raise ValueError("reconciliation manifest differs from fixed reviewed digest")
     manifest = _json(raw)
-    if manifest["format"] != "pcs-source-reconciliation-v22":
-        raise ValueError("current combined admission requires explicit V22 format")
+    if manifest["format"] != "pcs-source-reconciliation-v23":
+        raise ValueError("current combined admission requires explicit V23 format")
     result = _verify(ROOT, manifest)
     _snapshot(ROOT, manifest)
     _workflows(ROOT, manifest)
@@ -331,12 +492,12 @@ def check(*, require_committed=False, live=False):
             actual = _json(response.read(8 * 1024 * 1024 + 1))
             if response.headers.get("Link") and 'rel="next"' in response.headers["Link"]:
                 raise ValueError("PR pagination exceeds frozen census")
-        if {p["number"]: p["head"]["sha"] for p in actual} != {p["number"]: p["head"] for p in manifest["prs"] if p["number"] in {196, 197}}:
+        if {p["number"]: p["head"]["sha"] for p in actual} != {p["number"]: p["head"] for p in manifest["prs"] + manifest["tree_only_imports"] if p["number"] >= 199}:
             raise ValueError("live PR census changed; a new explicit review is required")
     return dict(result, committed_source_required=require_committed, live_heads_checked=live,
                 manifest_sha256=MANIFEST_SHA256, whole_tree_files_checked=len(manifest["snapshot"]),
                 pr117_integration=pr117,
-                relations_scope="V22_LINEAR_INTEGRATION_WITH_IMMUTABLE_V21_AND_V20_PREDECESSORS",
+                relations_scope="V23_LINEAR_INTEGRATION_WITH_IMMUTABLE_V22_V21_AND_V20_PREDECESSORS",
                 reviewed_test_successor=dict(path=RECEIVER_CLEANUP_TEST,
                     old_sha256=RECEIVER_CLEANUP_OLD, new_sha256=RECEIVER_CLEANUP_NEW,
                     mode="100644", authority_code_changed=False,

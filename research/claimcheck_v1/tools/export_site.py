@@ -47,7 +47,7 @@ def select(receipts: list[dict], max_unknown: int = 5) -> list[dict]:
     return chosen
 
 
-def export(bundles: Path, summary_path: Path, adversarial_path: Path | None, site: Path) -> dict:
+def export(bundles: Path, summary_path: Path, adversarial_path: Path | None, site: Path, exclude_origins: tuple[str, ...] = ()) -> dict:
     out_dir = site / "claim-check" / "examples"
     if out_dir.exists():
         shutil.rmtree(out_dir)
@@ -58,6 +58,10 @@ def export(bundles: Path, summary_path: Path, adversarial_path: Path | None, sit
         index = json.loads((bundle / "bundle.json").read_text(encoding="utf-8"))
         doc = index["extra"]["document"]
         receipts = json.loads((bundle / "receipts.json").read_text(encoding="utf-8"))
+        # Readings whose publication rights are not settled can be left off the public page
+        # (docs/integration/claimcheck/MODEL_OUTPUT_LICENSING.md, L2(a)).
+        left_out = [r for r in receipts if exclude_origins and r["proposal_origin"].startswith(exclude_origins)]
+        receipts = [r for r in receipts if r not in left_out]
         data = (bundle / "data.csv").read_bytes()
         source = (bundle / "source.txt").read_bytes().decode("utf-8")
         manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
@@ -80,7 +84,9 @@ def export(bundles: Path, summary_path: Path, adversarial_path: Path | None, sit
                 return out, files[0].read_bytes()
 
         full = select(receipts)
-        if not full:
+        if not full or not any(r["result"] in ("PROVED", "REFUTED") for r in full):
+            skipped.append({"id": doc["slug"], "reason": "no checked reading left after leaving out: " + ", ".join(exclude_origins)
+                            if left_out else "no checked reading"})
             continue
         # A large table can make Lean reject an obligation file that holds many claims although it
         # accepts the same claims one or two per file.  The website shows one file per example, so
@@ -101,6 +107,10 @@ def export(bundles: Path, summary_path: Path, adversarial_path: Path | None, sit
             skipped.append({"id": doc["slug"], "reason": "no selection of readings formed one accepted obligation file"})
             continue
         fresh, obligation = result
+        if left_out:
+            selection_note = ((selection_note + " ") if selection_note else "") + (
+                "Readings proposed by one language model are not shown on this page, because its provider's terms do not clearly allow "
+                "publishing them. They are part of the evaluation in the core repository.")
         origins = sorted({r["proposal_origin"] for r in picked}) or origins_all
         example = {
             "id": doc["slug"], "title": doc["citation"].split(")")[1].split(".")[0].strip() if ")" in doc["citation"] else doc["slug"],
@@ -176,8 +186,9 @@ def main(argv=None) -> int:
     ap.add_argument("--summary", required=True)
     ap.add_argument("--adversarial")
     ap.add_argument("--site", required=True)
+    ap.add_argument("--exclude-origin", action="append", default=[], help="leave out readings whose proposal_origin starts with this")
     args = ap.parse_args(argv)
-    cat = export(Path(args.bundles), Path(args.summary), Path(args.adversarial) if args.adversarial else None, Path(args.site))
+    cat = export(Path(args.bundles), Path(args.summary), Path(args.adversarial) if args.adversarial else None, Path(args.site), tuple(args.exclude_origin))
     print(json.dumps({"examples": cat["examples"], "arms": cat["benchmark"]["arms"]}, indent=1))
     return 0
 

@@ -1,12 +1,10 @@
 # Explicit combined-source qualification
 
-The current contract is **V20**, under
-`docs/integration/2026-10-29/RECONCILIATION_V20.json`. It retains the exact historical
-70-PR census (69 reviewed source integrations plus held #117), original source
-identities, reviewed adaptation reasons, modes and the complete combined tree.
-It additionally pins the new public-study implementation, retained real-model
-measurements, updated documentation and the fail-closed required-CI source check.
-The original V12 manifest/control sources remain inspectable as historical data.
+The current contract is **V23**, in `docs/integration/2026-12-28/RECONCILIATION_V23.json`. It keeps
+V22's 72 pull-request records unchanged, adds the 21 reconciled on 28 December 2026 with their
+original commits, and lists #212 and #216, which were imported as files because their history contains
+model responses that the owner withheld. Every tracked file is pinned by hash and mode. Files that a
+pull request had and `main` does not are listed with a reason. V20, V21 and V22 remain as they were.
 
 From a clean committed checkout:
 
@@ -30,7 +28,7 @@ configuration remain trusted; these hashes are not an immutable security root.
 
 The original phase-specific preservation programs and model-capture test files
 remain byte-exact. Workflows explicitly select `integration_v2.boundary` and the
-V20 whole-tree predicate. Four historical source assertions run unchanged at
+current whole-tree predicate. Four historical source assertions run unchanged at
 their original commits, with current committed qualification before/after. All
 other test nodes execute normally. No assertion or Lean verdict is mocked.
 
@@ -41,7 +39,7 @@ true. Default public-study CI checks input tests and six fresh Lean theorems;
 manual `real_models=true` additionally generates and receives actual weights.
 
 Source review is not semantic equivalence, scientific acceptance, external partner
-validation or deployment authority. [Current status](../../docs/integration/2026-10-29/README.md)
+validation or deployment authority. [Current status](../../docs/integration/2026-12-28/README.md)
 and [owner/external requirements](../../docs/integration/2026-10-28/OWNER_DEPENDENCIES.md)
 retain those distinctions. PR #117 remains held; production authority and
 Aristotle theorem statements are unchanged.
