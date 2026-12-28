@@ -12,7 +12,7 @@ REGISTRY_SHA256='3a5db962b888cfe12f381ef9d58d536f0b0657fefa0d332e4197c230db1f7c0
 # Exact qualified source histories, retained independently of linear main history.
 # A mutable branch/tag name is not trusted in place of its exact object ID.
 INTAKES={
- 'proof-carrying-science':('0000000000000000000000000000000000000000','pcs-source-intake/core-open-prs-v2-20261228'),
+ 'proof-carrying-science':('150f83c44fa00bb9642c4a2ba954fe5350cf5014','pcs-source-intake/core-open-prs-v2-20261228'),
  'proof-carrying-science-site':('30e6cf348bb837d757e56d8bd9e74044ef424f6d','pcs-source-intake/site-open-prs-v2-20261228'),
 }
 # The intakes of 2026-11-05. Each is an ancestor of its successor, so every earlier original head stays retained.
