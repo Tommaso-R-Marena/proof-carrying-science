@@ -19,7 +19,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = "docs/integration/2026-12-28/RECONCILIATION_V23.json"
-MANIFEST_SHA256 = '116613ed1c1acecab3b73392969c1b7632b53019874db6e4b1f8e9cc304fe897'
+MANIFEST_SHA256 = 'a677105c5188bc4e5cb64243c7c1b3fea5aad0b494fa2dbea765a19c2dec6836'
 API = "https://api.github.com/repos/Tommaso-R-Marena/proof-carrying-science/pulls?state=open&per_page=100"
 # Exact reviewed source references for reconciling the held research branch.
 # This adds a source rollback check; it does not release PR117 or grant authority.
@@ -92,7 +92,7 @@ REVIEWED_SUCCESSORS = {
         "2f6181e4809132ecd4e4d18091af6443e21b1bbaaa6851836245b004052ee4bb"),
     "scripts/check_reconciled_prs.py": (
         "59c9e8fd2b430fe0b1a29a0ba6c9da3063ace5c204ff199183a4111872f81191",
-        "35035c6a9b7ec0b322f186bf2ed1a177c6b26b50e40b1c66695f7bd3a19e3537"),
+        "dd50351a7d174e08a0a77141fa5850ed5237cb9017589ad1daafafa41bd8f8b1"),
     "scripts/test_reconciled_prs.py": (
         "d80be6425b6d5a87a2c8dc9b91d052badc17cef444ba6bd319077652a078af42",
         "64619ae6972575421a3ce2271ffb2aa612d2d3cbf5f020d01a9342b29394ae89"),
