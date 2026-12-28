@@ -40,7 +40,7 @@ Both versions processed identical full captured project bytes under the same lab
 | --- | ---: | ---: |
 | Development principal core/typed-context recovery |0/25,0/25|0/25,0/25|
 | Final principal core/typed-context recovery |0/70,0/70|0/70,0/70|
-| Final completed and independently replayed projects |2/3|2/3|
+| Final completed and separately replayed projects (same machine and frozen checkout) |2/3|2/3|
 | Final explicit workflow answers |0/24|0/24|
 | Final false/unsupported probes absent, valid projects only |10/15|10/15|
 | Unsupported scientific authority promotions recorded |0|0|

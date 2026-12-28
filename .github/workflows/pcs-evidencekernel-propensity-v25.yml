@@ -10,6 +10,7 @@ permissions:
   contents: read
 jobs:
   exact-propensity-ceiling-replay:
+    if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     steps:

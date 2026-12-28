@@ -2,6 +2,8 @@
 
 **Research-only; draft; no PCS authority.** This is an additive module stacked on the v16–v21 EvidenceKernel drafts. It neither changes nor strengthens any production Lean theorem, scientific receiver, kernel, or deployed PCS service. Python 3.12+ and Node.js 20+; standard library only.
 
+**Reading the verdict.** `CONDITIONALLY_VERIFIED` means that the evidence is well formed and that at least one scenario allowed by the model is compatible with the null hypothesis, so the reported bound could be computed. It does not mean that the scientific claim is verified or that an effect was found; read the reported bound together with the stated assumptions.
+
 ## The problem
 
 In a response-adaptive experiment, the treatment assignment for patient/unit `i` may depend on a *reported* response from earlier units. That report may be noisy, a surrogate marker, or otherwise distinct from the final scientific outcome. Regenerating the treatment-assignment distribution under the **true** biological outcomes instead of the actual policy-driving **reports** can invalidate a randomization test. Merely knowing the reported values along the one realized assignment path does not reveal what the reports would have been under alternative assignments.

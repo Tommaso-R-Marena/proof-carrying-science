@@ -2,6 +2,8 @@
 
 **Status:** isolated prototype, non-authoritative. This is a design-aware extension to the externally developed EvidenceKernel v15 line, **not** an upstream import of the 518-file release, a PCS science receiver, a proof of real-world trial validity, or a production trust root. It does not modify PCS theorem checking, authorization, CI policy, or scientific adjudication. All observations, covariates and attempt records in this directory are synthetic.
 
+**Reading the verdict.** `CONDITIONALLY_VERIFIED` means that the evidence is well formed and that at least one scenario allowed by the model is compatible with the null hypothesis, so the reported bound could be computed. It does not mean that the scientific claim is verified or that an effect was found; read the reported bound together with the stated assumptions.
+
 ## Research question and result
 
 When a registered randomization protocol generates several candidate treatment allocations and selects the allocation with the **best pre-treatment covariate balance**, treating the choice as if researchers peeked at outcomes on every attempt is conservative but potentially wasteful. Instead of paying a generic retry penalty, v16 **exactly enumerates the induced selected-assignment distribution**, then evaluates causal evidence under that distribution.

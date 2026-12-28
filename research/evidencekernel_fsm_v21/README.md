@@ -4,6 +4,8 @@
 production authority or Lean theorem is changed. This code does **not** prove
 that an experiment really followed the registered randomization procedure.
 
+**Reading the verdict.** `CONDITIONALLY_VERIFIED` means that the evidence is well formed and that at least one scenario allowed by the model is compatible with the null hypothesis, so the reported bound could be computed. It does not mean that the scientific claim is verified or that an effect was found; read the reported bound together with the stated assumptions.
+
 ## Contribution
 
 V20 allowed a fixed schedule of *independent* per-step candidate weights. This

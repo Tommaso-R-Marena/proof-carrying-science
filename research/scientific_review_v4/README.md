@@ -47,7 +47,7 @@ The HTML review presents separate evidence classes:
 | Evidence | What it establishes within its recorded scope |
 | --- | --- |
 | Source and semantic interpretation | A proposed declaration, equation, reported value or bounded prose relation is linked to captured source evidence. Matching a source statement does not establish that it is scientifically true. |
-| Reproduced computation | A supported calculation ran under the recorded inputs and numerical assumptions. Source-prediction agreement has its own tolerance/result; successful reconstruction can coexist with disagreement. |
+| Reproduced computation | A supported calculation ran under the recorded inputs and numerical assumptions. Source-prediction agreement has its own tolerance/result; successful reconstruction can coexist with disagreement, and the review then lists it under "Computation ran, but disagrees with the supplied results". |
 | Formal proof | Lean checked the stated abstract mathematical theorem under its explicit assumptions. The v4 residual theorems assume aligned integer pairs; they do not prove the Python join, Fraction arithmetic, ODE solver or scientific interpretation correct. |
 | Empirical evidence | Scientific applicability, causal truth and empirical validity need additional domain review and experimental evidence. They remain open in these packets. |
 

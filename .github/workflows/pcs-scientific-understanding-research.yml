@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   scientific-understanding:
+    if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:

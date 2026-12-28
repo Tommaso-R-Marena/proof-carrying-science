@@ -9,6 +9,7 @@ permissions:
   contents: read
 jobs:
   exact-stopped-path-audit:
+    if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:

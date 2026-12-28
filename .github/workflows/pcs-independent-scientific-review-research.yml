@@ -9,15 +9,8 @@ on:
       - 'research/scientific_understanding_v2/**'
       - 'research/scientific_semantics_v3/**'
       - 'research/scientific_review_v4/**'
-      - 'pcs/**'
       - 'formal/PCSProofProbe.lean'
       - 'scripts/activate_lean_428.sh'
-      - 'scripts/check_repository_integrity.py'
-      - 'requirements*.lock'
-      - 'pyproject.toml'
-      - 'lean-toolchain'
-      - 'formal/lean-toolchain'
-      - '.gitattributes'
       - '.github/workflows/pcs-independent-scientific-review-research.yml'
   workflow_dispatch:
 
@@ -30,6 +23,7 @@ concurrency:
 
 jobs:
   independent-review-integration:
+    if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:

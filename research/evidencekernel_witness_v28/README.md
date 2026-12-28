@@ -18,6 +18,8 @@ In particular, the code's `make_demo.py` uses a **publicly reproducible, insecur
 
 The additional proof obligation is **abort-resistant, complete enrollment custody**. An operator who discards unfavorable completed draws can make a fair 50/50 process appear to produce 100% treatment in the *selected* transcript. The regression suite reproduces this exact attack. V28 rejects inconsistencies **within a submitted enrolled prefix**, but cannot detect entire sessions or subjects omitted before the submitted prefix. Deployment would require a witness that independently retains *all enrollment requests, commit receipts, reveals, cancellations and aborts*, with failures counted as terminal failures rather than silently retried trials.
 
+**The witness does not sign the outcomes.** Its signatures cover the commitments, reveals, treatment assignments and feedback reports. The outcome intervals (`true_intervals`) are supplied by whoever assembles the evidence and are protected only by the evidence hash that the caller pins. Changing an outcome before that pin is made leaves every witness signature valid.
+
 ## Reproduction
 
 Run from the PCS repository root (Python 3.12+, Node.js 20+, `cryptography==46.0.4`):

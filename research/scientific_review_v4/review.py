@@ -18,7 +18,8 @@ SOURCE_STATUSES = frozenset({"SOURCE_DECLARATION_CHECKED", "SOURCE_REPORT_CHECKE
 SHA = re.compile(r"[0-9a-f]{64}\Z")
 LABELS = {
     "proof": ("Formal proof checked", "A Lean receipt records a proof of the stated mathematical theorem. Its assumptions and scope still apply."),
-    "computation": ("Computation reproduced", "A supported calculation reproduced the stated result under the recorded inputs, model and numerical assumptions."),
+    "computation": ("Computation reproduced", "A supported calculation ran under the recorded inputs, model and numerical assumptions. Where the project supplied its own predictions, they were not found to disagree."),
+    "disagreement": ("Computation ran, but disagrees with the supplied results", "A supported calculation finished, but its values differ from the predictions supplied with the project by more than the recorded tolerance. The stated result was not reproduced."),
     "source": ("Source statement checked", "An independent checker matched a declaration, printed value or scoped equation to its source. Scientific meaning remains open."),
     "refuted": ("Contradiction found", "The stated check found a mismatch or counterexample within its scope. Review the evidence before using this result."),
     "unknown": ("Meaning or result unresolved", "This result has no accepted check for the intended scientific meaning. It needs review or an additional check."),
@@ -89,6 +90,11 @@ def classify(record):
             return "proof", "Receipt shape is present; authenticate it by replaying the evidence package."
         return "unknown", "The formal verdict has no complete Lean receipt and was not accepted."
     if status in COMPUTATION_STATUSES:
+        evidence = record.get("evidence")
+        agreement = evidence.get("provided_prediction_agreement") if isinstance(evidence, dict) else None
+        if isinstance(agreement, dict) and agreement.get("status") == "DISAGREES_WITH_PROVIDED_PREDICTIONS":
+            return "disagreement", ("%s of %s compared rows differ from the supplied predictions."
+                                    % (len(agreement.get("disagreeing_row_indices") or []), agreement.get("compared_rows", "?")))
         return "computation", ""
     if status in SOURCE_STATUSES:
         return "source", ""
@@ -188,7 +194,7 @@ def render(interpretation, checks, inventory_or_artifacts, summary):
     overview_html = _e(_text(overview))
     flagged = []
     for record, category, reason in classified:
-        if category in {"refuted", "unknown"}:
+        if category in {"refuted", "disagreement", "unknown"}:
             ref = record.get("claim_id") if isinstance(record, dict) else None
             title = record.get("artifact_path", claim_titles.get(ref, "Evidence check")) if isinstance(record, dict) else "Check"
             link = '<a href="#claim-' + _e(ref) + '">Review related statement</a>' if ref else '<a href="#checks">Read the check record</a>'
@@ -212,7 +218,7 @@ def render(interpretation, checks, inventory_or_artifacts, summary):
         title = str(entity) + " — " + role
         cards.append('<article class="claim" id="claim-' + _e(claim.get("id", number)) + '"><h3>' + _e(title) + '</h3><p class="statement">' + _e(value) + '</p><p><strong>' + _e("; ".join(dict.fromkeys(labels))) + '</strong>. Scientific meaning remains open.</p><p>Units: ' + _e(claim.get("unit") or "not stated") + '. Scope: ' + _e(claim.get("scope", "not stated")) + '.</p>' + _source(claim.get("source"), inventory, blobs, prefix) + _conditions(claim) + '</article>')
     grouped = []
-    for category in ("proof", "computation", "source", "refuted", "unknown"):
+    for category in ("proof", "computation", "disagreement", "source", "refuted", "unknown"):
         label, description = LABELS[category]
         records = []
         for record, found, reason in classified:

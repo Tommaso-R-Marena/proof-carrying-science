@@ -62,6 +62,20 @@ def test_five_categories_have_separate_meaning(status, category):
     assert classify({"status": status, "authority": False})[0] == category
 
 
+def test_disagreement_with_supplied_predictions_is_not_shown_as_reproduced(tmp_path):
+    record = {"status": "REPRODUCED_COMPUTATION", "authority": False, "evidence": {"provided_prediction_agreement": {
+        "status": "MATCHED_WITHIN_DECLARED_TOLERANCE", "compared_rows": 8, "disagreeing_row_indices": []}}}
+    assert classify(record)[0] == "computation"
+    record["evidence"]["provided_prediction_agreement"].update(
+        status="DISAGREES_WITH_PROVIDED_PREDICTIONS", disagreeing_row_indices=[0, 3])
+    category, reason = classify(record)
+    assert category == "disagreement" and reason.startswith("2 of 8 compared rows")
+    interpreted, checks, artifacts = actual(tmp_path)
+    page = render(interpreted, checks + [record], artifacts, {})
+    assert 'data-evidence-class="disagreement"' in page
+    assert "The stated result was not reproduced." in page
+
+
 def test_source_and_check_injection_stays_text_without_network_assets(tmp_path):
     interpreted, checks, artifacts = actual(tmp_path)
     attack = '<script>alert(1)</script><img src="https://invalid.example/leak" onerror="alert(1)">'

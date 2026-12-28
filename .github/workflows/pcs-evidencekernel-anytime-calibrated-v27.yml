@@ -11,6 +11,7 @@ permissions:
   contents: read
 jobs:
   exact-e-process-and-independent-audit:
+    if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     steps:

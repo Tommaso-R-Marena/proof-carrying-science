@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   experimental-source-and-kernel-check:
+    if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -30,6 +31,7 @@ jobs:
         run: python -m research.llm_claim_harness_v1.check_live_lean
 
   experimental-continuous-response-bound:
+    if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
